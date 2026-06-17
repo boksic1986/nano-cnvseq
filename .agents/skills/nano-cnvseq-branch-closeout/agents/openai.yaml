@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nano CNVseq Closeout"
+  short_description: "Close out Nano-cnvseq branches and handoffs"
+  default_prompt: "Use $nano-cnvseq-branch-closeout to summarize, verify, and hand off a Nano-cnvseq development branch."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nano CNVseq Handoff"
+  short_description: "Rebuild Nano-cnvseq context safely"
+  default_prompt: "Use $nano-cnvseq-session-handoff to rebuild context for Nano-cnvseq before continuing work."

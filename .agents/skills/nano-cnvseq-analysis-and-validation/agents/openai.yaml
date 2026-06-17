@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nano CNVseq Analysis"
+  short_description: "Validate Qitan nanopore CNVseq workflows"
+  default_prompt: "Use $nano-cnvseq-analysis-and-validation to design or validate a Nano-cnvseq CNV analysis workflow."
