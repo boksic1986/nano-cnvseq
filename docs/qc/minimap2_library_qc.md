@@ -11,7 +11,8 @@ This is an exploratory R&D workflow. It is not a clinical validation protocol.
 - Local Windows: edit files, manage Git, inspect docs only.
 - BS `node005`: sync mirror, submit qsub, inspect logs and outputs.
 - Compute nodes: install environment packages, run minimap2, run Snakemake checks.
-- Output root: `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc`.
+- Exploratory pilot output root: `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc`.
+- Real-sample comparison output root: `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621`.
 
 Do not run analysis directly on `node005`.
 
@@ -59,6 +60,20 @@ Current pilot inputs:
 - `20260604_500bp`
 - `20260605_1000bp`
 
+Real-sample comparison manifest:
+
+```text
+configs/minimap2_qc_real_samples.tsv
+```
+
+Additional real-sample inputs:
+
+- `20260609_real1`
+- `20260610_real2`
+- `20260610_real3`
+
+The real-sample manifest adds `sample_role` so the aggregation layer can keep `baseline` and `real` samples separate.
+
 Reference:
 
 ```text
@@ -91,6 +106,7 @@ The workflow emits:
 - `fastq_qc.tsv`
 - `alignment_qc.tsv`
 - `library_qc_summary.tsv`
+- `real_sample_library_qc_comparison.tsv`
 - `sample_bam_qc.tsv`
 - `chromosome_coverage.tsv`
 - `bin_coverage.tsv`
@@ -108,6 +124,8 @@ The library summary focuses on:
 - Estimated autosome depth.
 - 1000kb zero-bin rate and MAD ratio.
 - Final sample/library QC status.
+
+`real_sample_library_qc_comparison.tsv` focuses on real samples only and compares them with in-batch baseline medians for mapping, mapped-base conversion, depth, and 1000kb bin uniformity.
 
 ## qsub Commands
 
@@ -129,6 +147,24 @@ Run the pilot:
 qsub /sg2/33.chenjiucheng/project/nano-cnvseq/workflow/qsub/run_minimap2_qc.sh
 ```
 
+Dry-run the real-sample comparison:
+
+```bash
+qsub /sg2/33.chenjiucheng/project/nano-cnvseq/workflow/qsub/dry_run_minimap2_qc_real.sh
+```
+
+Run a one-real-sample pilot:
+
+```bash
+qsub /sg2/33.chenjiucheng/project/nano-cnvseq/workflow/qsub/run_minimap2_qc_real_pilot.sh
+```
+
+Run the full real-sample comparison:
+
+```bash
+qsub /sg2/33.chenjiucheng/project/nano-cnvseq/workflow/qsub/run_minimap2_qc_real.sh
+```
+
 Run the focused aggregation test:
 
 ```bash
@@ -141,3 +177,13 @@ qsub /sg2/33.chenjiucheng/project/nano-cnvseq/workflow/qsub/run_library_qc_tests
 - v1 uses fixed `minimap2 -ax map-ont` parameters and does not benchmark alternate aligner settings.
 - The first pilot covers only two exploratory high-depth directories, not the real-sample cohort.
 - NanoPlot is installed but not mandatory in the v1 Snakemake DAG.
+
+## Current Real-Sample Result
+
+The full real-sample comparison completed as qsub job `4161194` under:
+
+```text
+/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621
+```
+
+All three real samples are currently `WARN / needs review`, not `FAIL`. Their depth and 1000kb zero-bin gates pass, but primary mapping rates remain in the 80%-90% WARN band and mapped-base conversion is lower than the two baselines.

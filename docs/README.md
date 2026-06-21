@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Nano-cnvseq is still an R&D workspace, but it now has two tested workflow slices: BAM-QC on existing BAMs and FASTQ -> minimap2 -> BAM-QC library QC on the 500bp/1000bp exploratory FASTQ directories. Docs must continue to distinguish executed workflow evidence from production validation.
+Nano-cnvseq is still an R&D workspace, but it now has tested workflow slices for BAM-QC, exploratory FASTQ -> minimap2 -> BAM-QC library QC, and the first real-sample library-QC comparison against the 500bp/1000bp baselines. Docs must continue to distinguish executed workflow evidence from production validation.
 
 ## Recommended Reading Order
 
@@ -17,10 +17,11 @@ Nano-cnvseq is still an R&D workspace, but it now has two tested workflow slices
 9. `qc/minimap2_library_qc.md`
 10. `../reports/bam_qc_summary_20260618.md`
 11. `../reports/minimap2_qc_summary_20260621.md`
-12. `remote_server_rules.md`
-13. `plugin_rules.md`
-14. `handoff/README.md`
-15. the latest relevant `handoff/session_handoff_*.md`
+12. `../reports/real_sample_library_qc_summary_20260621.md`
+13. `remote_server_rules.md`
+14. `plugin_rules.md`
+15. `handoff/README.md`
+16. the latest relevant `handoff/session_handoff_*.md`
 
 ## What Each Doc Is For
 
@@ -34,6 +35,8 @@ Nano-cnvseq is still an R&D workspace, but it now has two tested workflow slices
   - First executed BAM-QC result summary for the two existing exploratory BAMs.
 - `../reports/minimap2_qc_summary_20260621.md`
   - First executed minimap2 library-QC result summary for the two exploratory FASTQ directories.
+- `../reports/real_sample_library_qc_summary_20260621.md`
+  - First executed real-sample library-QC comparison against the two exploratory baselines.
 - `project_structure.md`
   - Current and planned repository layout.
 - `remote_server_rules.md`

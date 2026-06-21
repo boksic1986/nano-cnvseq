@@ -17,6 +17,7 @@ Current implemented workflow slices are still R&D scaffolding, not production cl
 
 - BAM-QC from existing BAMs.
 - FASTQ -> minimap2 -> BAM-QC library-quality pilot for the 500bp and 1000bp exploratory samples.
+- FASTQ -> minimap2 -> BAM-QC real-sample library-quality comparison against those two baselines.
 
 ## Start Here
 
@@ -38,3 +39,4 @@ Build a reproducible development context for converting the existing exploratory
 - keep remote execution boundaries compatible with the NIPT/nipt-sim server rules
 - define Codex context documents and project Skills
 - develop and validate workflow slices only through BS qsub compute jobs
+- keep real-sample conclusions at QC/readiness and CNV-signal-review level until formal validation exists

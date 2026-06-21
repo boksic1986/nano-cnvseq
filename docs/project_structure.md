@@ -42,6 +42,7 @@ docs/
     session_handoff_env_setup_20260618.md
     session_handoff_bam_qc_design_20260618.md
     session_handoff_minimap2_library_qc_20260621.md
+    session_handoff_real_sample_library_qc_20260621.md
   superpowers/
     specs/
       2026-06-17-docs-bootstrap-design.md
@@ -59,6 +60,10 @@ configs/
   canonical_chroms.grch38.bed
   canonical_chroms.grch38.tsv
   minimap2_qc_config.yaml
+  minimap2_qc_real_config.yaml
+  minimap2_qc_real_pilot_config.yaml
+  minimap2_qc_real_pilot_samples.tsv
+  minimap2_qc_real_samples.tsv
   minimap2_qc_samples.tsv
 ```
 
@@ -73,10 +78,13 @@ workflow/
     aggregate_library_qc.py
   qsub/
     dry_run_minimap2_qc.sh
+    dry_run_minimap2_qc_real.sh
     install_nanoplot.sh
     run_bam_qc.sh
     run_library_qc_tests.sh
     run_minimap2_qc.sh
+    run_minimap2_qc_real.sh
+    run_minimap2_qc_real_pilot.sh
     rerun_bam_qc_aggregate.sh
 tests/
   test_aggregate_bam_qc.py
@@ -84,6 +92,7 @@ tests/
 reports/
   bam_qc_summary_20260618.md
   minimap2_qc_summary_20260621.md
+  real_sample_library_qc_summary_20260621.md
 ```
 
 ## Project Skills

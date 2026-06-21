@@ -1,0 +1,2 @@
+sample_id	fragment_class	sample_role	fastq_dir	reference_fasta	reference_fai	expected_sex	expected_depth_class
+20260609_real1	real_low_depth	real	/sg2/qitan/ZJS/202606091611565043170059_20260609-CNV-真实样本测试/h5/ResultFiles/fastq	/sg2/31.hanyue/genome/human_GRCh38_no_alt_analysis_set/human_GRCh38_no_alt_analysis_set.fasta	/sg2/31.hanyue/genome/human_GRCh38_no_alt_analysis_set/human_GRCh38_no_alt_analysis_set.fasta.fai	unknown	0.17-0.20x_real

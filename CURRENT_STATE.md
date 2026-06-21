@@ -11,7 +11,7 @@ Bootstrap a maintainable development context and first BAM-QC design for the Nan
 - `齐碳测序仪CNV检测探索.pptx`
 - `ncnv.xlsx`
 
-Current work has advanced from BAM-QC design to a first tested FASTQ -> minimap2 -> BAM-QC library-quality workflow run for the two existing exploratory FASTQ sample directories. This is still R&D workflow work, not production clinical validation.
+Current work has advanced from BAM-QC design to tested FASTQ -> minimap2 -> BAM-QC library-quality workflow runs for both the two exploratory FASTQ sample directories and the first three discoverable real-sample FASTQ directories. This is still R&D workflow work, not production clinical validation.
 
 ## Current Active Task Domain
 
@@ -47,6 +47,7 @@ Supporting docs:
 - `workflow/scripts/aggregate_library_qc.py`
 - `reports/bam_qc_summary_20260618.md`
 - `reports/minimap2_qc_summary_20260621.md`
+- `reports/real_sample_library_qc_summary_20260621.md`
 - `docs/qc/minimap2_library_qc.md`
 - `docs/remote_server_rules.md`
 - `docs/plugin_rules.md`
@@ -85,6 +86,14 @@ Supporting docs:
 29. qsub pilot job `4160767` completed the two exploratory FASTQ directories and generated FASTQ QC, alignment QC, BAM-QC, and library summary tables.
 30. The pilot library summary is under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc/tables/library_qc_summary.tsv`.
 31. Both pilot samples passed library QC: `20260604_500bp` at 97.074% primary mapping and 1.30484X estimated autosome depth; `20260605_1000bp` at 95.9904% primary mapping and 3.044437X estimated autosome depth.
+32. The real-sample minimap2 QC manifest is `configs/minimap2_qc_real_samples.tsv`; it keeps the two exploratory samples as `baseline` and adds `20260609_real1`, `20260610_real2`, and `20260610_real3` as `real`.
+33. qsub dry-run job `4160847` built the 64-job real-sample DAG.
+34. qsub pilot job `4160849` completed a one-real-sample pilot under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_pilot_20260621`.
+35. qsub full run job `4161194` completed 64/64 steps under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621`.
+36. The full real-sample run generated `real_sample_library_qc_comparison.tsv`, `library_qc_summary.tsv`, BAM-QC tables, and BAM/BAI files for all five manifest samples.
+37. All three real samples are currently `WARN / needs review`, not `FAIL`: depth and 1000kb zero-bin gates passed, but primary mapping rates are 0.871646, 0.820660, and 0.873987, below the 0.90 PASS threshold.
+38. The real-sample FASTQ-to-primary-mapped-base conversion is about 0.60-0.65, below the baseline median of 0.889423.
+39. The current real-sample summary report is `reports/real_sample_library_qc_summary_20260621.md`.
 
 ## Open Questions
 
@@ -94,10 +103,11 @@ Supporting docs:
 4. Which report examples may be used as validation labels after de-identification?
 5. Which reference genome build, blacklist, GC, and mappability resources should become canonical?
 6. Which R packages should be treated as required for the CNV segmentation stage?
-7. How many real-sample FASTQ directories should be added to the minimap2 library-QC manifest for empirical BAM-QC threshold calibration?
-8. Should chromosome coverage WARN rows be treated as QC warnings, CNV-signal review items, or both in the next report layer?
+7. How many more real-sample FASTQ directories should be added to the minimap2 library-QC manifest for empirical BAM-QC threshold calibration?
+8. How should chromosome coverage WARN rows be triaged into likely sex signal, likely CNV signal, GC/mappability artifact, or library artifact?
 9. Should duplicate assessment remain flag-based, or should a separate markdup/duplicate-estimation step be added for library QC?
+10. Why do the real samples retain only about 0.60-0.65 mapped primary bases per FASTQ base compared with about 0.88-0.90 in the two baselines?
 
 ## First Recommended Next Step
 
-Extend `configs/minimap2_qc_samples.tsv` with the real-sample FASTQ directories, rerun `workflow/Snakefile.minimap2_qc` through qsub, and compare real-sample library QC against the 500bp/1000bp pilot baselines.
+Run a review-only downstream CNV signal pass on the three real-sample BAMs from `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621`, while separately investigating the real-sample FASTQ-to-primary-mapped-base conversion loss.

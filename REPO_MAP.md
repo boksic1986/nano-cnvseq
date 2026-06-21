@@ -90,6 +90,9 @@ Confirmed remote roots:
 - `workflow/qsub/install_nanoplot.sh`
 - `workflow/qsub/dry_run_minimap2_qc.sh`
 - `workflow/qsub/run_minimap2_qc.sh`
+- `workflow/qsub/dry_run_minimap2_qc_real.sh`
+- `workflow/qsub/run_minimap2_qc_real_pilot.sh`
+- `workflow/qsub/run_minimap2_qc_real.sh`
 - `workflow/qsub/run_library_qc_tests.sh`
 - `tests/test_aggregate_bam_qc.py`
 - `tests/test_aggregate_library_qc.py`
@@ -115,6 +118,8 @@ Confirmed remote roots:
   - first executed BAM-QC summary for the two existing exploratory BAMs
 - `reports/minimap2_qc_summary_20260621.md`
   - first executed FASTQ -> minimap2 -> BAM-QC library-quality pilot for the two exploratory FASTQ directories
+- `reports/real_sample_library_qc_summary_20260621.md`
+  - first executed real-sample FASTQ -> minimap2 -> BAM-QC comparison against the two exploratory baselines
 
 ## Planned Code Areas
 

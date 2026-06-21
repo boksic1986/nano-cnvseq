@@ -28,6 +28,7 @@ ALL_OUTPUTS = [
     f"{TABLES}/fastq_qc.tsv",
     f"{TABLES}/alignment_qc.tsv",
     f"{TABLES}/library_qc_summary.tsv",
+    f"{TABLES}/real_sample_library_qc_comparison.tsv",
     f"{TABLES}/sample_bam_qc.tsv",
     f"{TABLES}/chromosome_coverage.tsv",
     f"{TABLES}/bin_coverage.tsv",
@@ -254,6 +255,7 @@ rule aggregate_library_qc:
         fastq=f"{TABLES}/fastq_qc.tsv",
         alignment=f"{TABLES}/alignment_qc.tsv",
         library=f"{TABLES}/library_qc_summary.tsv",
+        comparison=f"{TABLES}/real_sample_library_qc_comparison.tsv",
     params:
         raw=RAW,
         tables=TABLES,

@@ -93,14 +93,31 @@ Additional implemented slice:
 - `workflow/scripts/aggregate_library_qc.py`
 - `configs/minimap2_qc_config.yaml`
 - `configs/minimap2_qc_samples.tsv`
+- `configs/minimap2_qc_real_config.yaml`
+- `configs/minimap2_qc_real_samples.tsv`
+- `configs/minimap2_qc_real_pilot_config.yaml`
+- `configs/minimap2_qc_real_pilot_samples.tsv`
 - `workflow/qsub/install_nanoplot.sh`
 - `workflow/qsub/dry_run_minimap2_qc.sh`
 - `workflow/qsub/run_minimap2_qc.sh`
+- `workflow/qsub/dry_run_minimap2_qc_real.sh`
+- `workflow/qsub/run_minimap2_qc_real_pilot.sh`
+- `workflow/qsub/run_minimap2_qc_real.sh`
 - `workflow/qsub/run_library_qc_tests.sh`
 - `tests/test_aggregate_library_qc.py`
 - qsub pilot run completed for the 500bp and 1000bp exploratory FASTQ directories
 - output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc/tables`
 - summary report: `reports/minimap2_qc_summary_20260621.md`
+- qsub real-sample dry-run and full run completed for two baseline samples plus three real-sample FASTQ directories
+- real-sample output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621/tables`
+- real-sample comparison table: `real_sample_library_qc_comparison.tsv`
+- real-sample summary report: `reports/real_sample_library_qc_summary_20260621.md`
+
+Next implementation slice:
+
+- review-only chromosome-level and genome-wide CNV signal reports for `20260609_real1`, `20260610_real2`, and `20260610_real3`
+- focused library-loss analysis for real samples, including unmapped composition and optional NanoPlot per-sample reports
+- special review of the `20260610_real3` chr6 high-coverage signal
 
 ## Deferred
 
