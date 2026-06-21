@@ -60,6 +60,7 @@ Required artifacts:
 Current design artifacts:
 
 - `docs/qc/low_depth_ont_bam_qc_design.md`
+- `docs/qc/minimap2_library_qc.md`
 - `configs/bam_qc_metric_catalog.tsv`
 - `docs/superpowers/specs/2026-06-18-bam-qc-design.md`
 
@@ -85,6 +86,21 @@ Current implemented slice:
 - first remote run completed for `20260604_500bp` and `20260605_1000bp`
 - output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/bam_qc/tables`
 - summary report: `reports/bam_qc_summary_20260618.md`
+
+Additional implemented slice:
+
+- `workflow/Snakefile.minimap2_qc`
+- `workflow/scripts/aggregate_library_qc.py`
+- `configs/minimap2_qc_config.yaml`
+- `configs/minimap2_qc_samples.tsv`
+- `workflow/qsub/install_nanoplot.sh`
+- `workflow/qsub/dry_run_minimap2_qc.sh`
+- `workflow/qsub/run_minimap2_qc.sh`
+- `workflow/qsub/run_library_qc_tests.sh`
+- `tests/test_aggregate_library_qc.py`
+- qsub pilot run completed for the 500bp and 1000bp exploratory FASTQ directories
+- output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc/tables`
+- summary report: `reports/minimap2_qc_summary_20260621.md`
 
 ## Deferred
 

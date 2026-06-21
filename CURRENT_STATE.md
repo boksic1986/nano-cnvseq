@@ -11,11 +11,11 @@ Bootstrap a maintainable development context and first BAM-QC design for the Nan
 - `齐碳测序仪CNV检测探索.pptx`
 - `ncnv.xlsx`
 
-Current work has advanced from BAM-QC design to a first tested BAM-QC workflow run for the two existing exploratory BAMs. This is still R&D workflow work, not production clinical validation.
+Current work has advanced from BAM-QC design to a first tested FASTQ -> minimap2 -> BAM-QC library-quality workflow run for the two existing exploratory FASTQ sample directories. This is still R&D workflow work, not production clinical validation.
 
 ## Current Active Task Domain
 
-BAM-QC execution for low-depth ONT WGS CNV-seq, plus project documentation, Codex context, local Skills, and plugin/server operating rules.
+Library-QC and BAM-QC execution for low-depth ONT WGS CNV-seq, plus project documentation, Codex context, local Skills, and plugin/server operating rules.
 
 ## Current Source Of Truth
 
@@ -43,7 +43,11 @@ Supporting docs:
 - `configs/bam_qc_metric_catalog.tsv`
 - `workflow/Snakefile`
 - `workflow/scripts/aggregate_bam_qc.py`
+- `workflow/Snakefile.minimap2_qc`
+- `workflow/scripts/aggregate_library_qc.py`
 - `reports/bam_qc_summary_20260618.md`
+- `reports/minimap2_qc_summary_20260621.md`
+- `docs/qc/minimap2_library_qc.md`
 - `docs/remote_server_rules.md`
 - `docs/plugin_rules.md`
 - `docs/codex/context.md`
@@ -62,7 +66,7 @@ Supporting docs:
 10. The confirmed remote test/output path is `/sg2/33.chenjiucheng/nano-cnvseq_test`.
 11. The local Windows environment does not currently expose core BAM-QC bioinformatics tools such as `samtools`, `mosdepth`, `bedtools`, `Rscript`, or `pysam` in the active toolchain.
 12. In the remote `nipttest` environment, `snakemake 7.32.4`, `samtools 1.23`, `mosdepth 0.3.13`, `bedtools 2.31.1`, `minimap2 2.31-r1302`, `seqkit 2.13.0`, and `bcftools 1.23.1` are now available through `conda run -n nipttest`.
-13. `r-base` is not yet confirmed installed. A qsub installation job was submitted from `node005` with job ID `4110852`, script `/sg2/33.chenjiucheng/nano-cnvseq_test/env_setup/install_r_base.sh`, and logs under `/sg2/33.chenjiucheng/nano-cnvseq_test/env_setup/logs/`.
+13. `Rscript (R) version 4.3.3` is confirmed available in the remote `nipttest` environment.
 14. The project has not yet defined production code entrypoints, tests, or a formal clinical validation protocol.
 15. The BAM-QC design treats 500bp and 1000bp as fragment-length sample classes, not coverage-bin sizes.
 16. Initial CNV coverage-bin QC should evaluate 100kb, 500kb, and 1Mb bins independently from fragment class.
@@ -73,18 +77,27 @@ Supporting docs:
 21. Final BAM-QC tables are under `/sg2/33.chenjiucheng/nano-cnvseq_test/bam_qc/tables`.
 22. Both existing exploratory BAMs passed hard BAM-QC gates in the first run.
 23. The first local run summary is `reports/bam_qc_summary_20260618.md`.
+24. `NanoPlot 1.47.1` is now installed and confirmed in the remote `nipttest` environment after qsub job `4160760`.
+25. The minimap2 library-QC workflow is `workflow/Snakefile.minimap2_qc` plus `workflow/scripts/aggregate_library_qc.py`.
+26. The minimap2 pilot manifest is `configs/minimap2_qc_samples.tsv`.
+27. The minimap2 pilot output root is `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc`.
+28. qsub dry-run job `4160766` built a 28-job DAG for the minimap2 workflow.
+29. qsub pilot job `4160767` completed the two exploratory FASTQ directories and generated FASTQ QC, alignment QC, BAM-QC, and library summary tables.
+30. The pilot library summary is under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc/tables/library_qc_summary.tsv`.
+31. Both pilot samples passed library QC: `20260604_500bp` at 97.074% primary mapping and 1.30484X estimated autosome depth; `20260605_1000bp` at 95.9904% primary mapping and 3.044437X estimated autosome depth.
 
 ## Open Questions
 
-1. What aligner, reference genome, and binning strategy will be canonical?
+1. Whether `minimap2 -ax map-ont` against the current GRCh38 no-alt reference should be locked as the first canonical aligner/reference combination.
 2. Which bin sizes are supported for formal comparison beyond the initial 100kb, 500kb, and 1Mb QC design?
 3. What thresholds define exploratory, reportable, and confirmed CNV calls?
 4. Which report examples may be used as validation labels after de-identification?
 5. Which reference genome build, blacklist, GC, and mappability resources should become canonical?
-6. After `r-base` is available, which R packages should be treated as required for the CNV segmentation stage?
-7. How many real-sample BAMs can be generated from the FASTQ directories for empirical BAM-QC threshold calibration?
+6. Which R packages should be treated as required for the CNV segmentation stage?
+7. How many real-sample FASTQ directories should be added to the minimap2 library-QC manifest for empirical BAM-QC threshold calibration?
 8. Should chromosome coverage WARN rows be treated as QC warnings, CNV-signal review items, or both in the next report layer?
+9. Should duplicate assessment remain flag-based, or should a separate markdup/duplicate-estimation step be added for library QC?
 
 ## First Recommended Next Step
 
-Align the real-sample FASTQ directories to BAMs under `/sg2/33.chenjiucheng/nano-cnvseq_test`, extend `configs/bam_qc_samples.tsv`, and rerun the BAM-QC workflow for the real-sample cohort.
+Extend `configs/minimap2_qc_samples.tsv` with the real-sample FASTQ directories, rerun `workflow/Snakefile.minimap2_qc` through qsub, and compare real-sample library QC against the 500bp/1000bp pilot baselines.

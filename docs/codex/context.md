@@ -19,11 +19,13 @@ Then read only task-relevant source files.
 - Local root: `D:\pipeline\Nano-cnvseq`
 - Repository policy: local Windows is the Git repository and GitHub source authority.
 - GitHub remote: `git@github.com:boksic1986/nano-cnvseq.git`
-- Current setup note: initialize or connect `.git` before code development if it is still absent.
+- Current setup note: the local Git repository is initialized and tracks `git@github.com:boksic1986/nano-cnvseq.git`.
 - Current source artifacts:
   - `齐碳测序仪CNV检测探索.pptx`
   - `ncnv.xlsx`
 - Remote rules: BS mirror root is `/sg2/33.chenjiucheng/project/nano-cnvseq`; test/output root is `/sg2/33.chenjiucheng/nano-cnvseq_test`; `node005` is login/jump only; analysis and tests must run through `qsub` on compute nodes.
+- Current workflow slices: BAM-QC in `workflow/Snakefile`; minimap2 library QC in `workflow/Snakefile.minimap2_qc`.
+- Current minimap2 pilot outputs: `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc/tables`.
 
 ## Do Not Assume
 

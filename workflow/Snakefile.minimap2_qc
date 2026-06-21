@@ -1,0 +1,267 @@
+configfile: "configs/minimap2_qc_config.yaml"
+
+import csv
+from pathlib import Path
+
+shell.executable("/bin/bash")
+
+
+def read_manifest(path):
+    with open(path, newline="", encoding="utf-8") as handle:
+        return {row["sample_id"]: row for row in csv.DictReader(handle, delimiter="\t")}
+
+
+MANIFEST = read_manifest(config["manifest"])
+SAMPLES = sorted(MANIFEST)
+BIN_SIZES = list(config["bin_sizes"])
+EXCLUDED_OVERLAP = dict(config.get("excluded_overlap", {}))
+GC_TABLES = dict(config.get("gc_tables", {}))
+OUT = config["output_root"]
+RAW = f"{OUT}/raw"
+BAMS = f"{OUT}/bam"
+TABLES = f"{OUT}/tables"
+THREADS = config.get("threads", {})
+PREFERRED_BIN_SIZE = config.get("preferred_bin_size", "1000kb")
+BAM_MANIFEST = f"{RAW}/minimap2_bam_qc_samples.tsv"
+
+ALL_OUTPUTS = [
+    f"{TABLES}/fastq_qc.tsv",
+    f"{TABLES}/alignment_qc.tsv",
+    f"{TABLES}/library_qc_summary.tsv",
+    f"{TABLES}/sample_bam_qc.tsv",
+    f"{TABLES}/chromosome_coverage.tsv",
+    f"{TABLES}/bin_coverage.tsv",
+    f"{TABLES}/bin_uniformity_summary.tsv",
+    f"{TABLES}/gc_bias_summary.tsv",
+    f"{TABLES}/qc_decisions.tsv",
+    f"{TABLES}/multi_sample_qc_summary.tsv",
+]
+
+
+rule all:
+    input:
+        ALL_OUTPUTS
+
+
+rule fastq_file_list:
+    output:
+        f"{RAW}/{{sample}}/fastq_files.txt",
+    params:
+        fastq_dir=lambda wildcards: MANIFEST[wildcards.sample]["fastq_dir"],
+    shell:
+        "find {params.fastq_dir:q} -maxdepth 1 -type f "
+        "\\( -name '*.fastq' -o -name '*.fq' -o -name '*.fastq.gz' -o -name '*.fq.gz' \\) "
+        "| sort > {output:q}; test -s {output:q}"
+
+
+rule seqkit_fastq_stats:
+    input:
+        files=f"{RAW}/{{sample}}/fastq_files.txt",
+    output:
+        f"{RAW}/{{sample}}/fastq.seqkit_stats.tsv",
+    threads: THREADS.get("seqkit", 2)
+    shell:
+        "set -o pipefail; "
+        "awk 'NF' {input.files:q} | tr '\\n' '\\0' | xargs -0 cat | "
+        "seqkit stats -j {threads} -a -T - > {output:q}"
+
+
+rule minimap2_align_sort:
+    input:
+        files=f"{RAW}/{{sample}}/fastq_files.txt",
+        ref=lambda wildcards: MANIFEST[wildcards.sample]["reference_fasta"],
+    output:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+    log:
+        f"{RAW}/{{sample}}/minimap2.log",
+    threads: THREADS.get("minimap2", 16)
+    params:
+        sort_threads=THREADS.get("samtools_sort", 4),
+        tmp_prefix=lambda wildcards: f"{RAW}/{wildcards.sample}/samtools_sort_tmp",
+    shell:
+        "set -o pipefail; "
+        "awk 'NF' {input.files:q} | tr '\\n' '\\0' | xargs -0 cat | "
+        "minimap2 -ax map-ont -t {threads} {input.ref:q} - 2> {log:q} | "
+        "samtools sort -@ {params.sort_threads} -T {params.tmp_prefix:q} -o {output.bam:q} -"
+
+
+rule samtools_index:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+    output:
+        bai=f"{BAMS}/{{sample}}.sorted.bam.bai",
+    shell:
+        "samtools index {input.bam:q} {output.bai:q}"
+
+
+rule write_bam_manifest:
+    input:
+        bams=expand(f"{BAMS}/{{sample}}.sorted.bam", sample=SAMPLES),
+        bais=expand(f"{BAMS}/{{sample}}.sorted.bam.bai", sample=SAMPLES),
+    output:
+        BAM_MANIFEST,
+    run:
+        Path(output[0]).parent.mkdir(parents=True, exist_ok=True)
+        with open(output[0], "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(
+                handle,
+                fieldnames=[
+                    "sample_id",
+                    "fragment_class",
+                    "bam",
+                    "bai",
+                    "reference_fasta",
+                    "reference_fai",
+                    "expected_sex",
+                    "expected_depth_class",
+                ],
+                delimiter="\t",
+                lineterminator="\n",
+            )
+            writer.writeheader()
+            for sample_id in SAMPLES:
+                row = MANIFEST[sample_id]
+                writer.writerow(
+                    {
+                        "sample_id": sample_id,
+                        "fragment_class": row["fragment_class"],
+                        "bam": f"{BAMS}/{sample_id}.sorted.bam",
+                        "bai": f"{BAMS}/{sample_id}.sorted.bam.bai",
+                        "reference_fasta": row["reference_fasta"],
+                        "reference_fai": row["reference_fai"],
+                        "expected_sex": row.get("expected_sex", "unknown"),
+                        "expected_depth_class": row.get("expected_depth_class", "unknown"),
+                    }
+                )
+
+
+rule bam_quickcheck:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+    output:
+        ok=f"{RAW}/{{sample}}/quickcheck.ok",
+    log:
+        f"{RAW}/{{sample}}/quickcheck.log",
+    shell:
+        "samtools quickcheck -v {input.bam:q} > {log:q} 2>&1 && echo OK > {output.ok:q}"
+
+
+rule samtools_flagstat:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+    output:
+        f"{RAW}/{{sample}}/samtools.flagstat.txt",
+    threads: 2
+    shell:
+        "samtools flagstat -@ {threads} {input.bam:q} > {output:q}"
+
+
+rule samtools_stats:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+        ref=lambda wildcards: MANIFEST[wildcards.sample]["reference_fasta"],
+    output:
+        f"{RAW}/{{sample}}/samtools.stats.txt",
+    threads: THREADS.get("samtools_stats", 4)
+    shell:
+        "samtools stats -@ {threads} -r {input.ref:q} {input.bam:q} > {output:q}"
+
+
+rule samtools_idxstats:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+        bai=f"{BAMS}/{{sample}}.sorted.bam.bai",
+    output:
+        f"{RAW}/{{sample}}/samtools.idxstats.txt",
+    shell:
+        "samtools idxstats {input.bam:q} > {output:q}"
+
+
+rule mosdepth_chrom:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+        bai=f"{BAMS}/{{sample}}.sorted.bam.bai",
+        bed="configs/canonical_chroms.grch38.bed",
+    output:
+        summary=f"{RAW}/{{sample}}/chrom.mosdepth.summary.txt",
+        regions=f"{RAW}/{{sample}}/chrom.regions.bed.gz",
+    threads: THREADS.get("mosdepth", 8)
+    params:
+        prefix=lambda wildcards: f"{RAW}/{wildcards.sample}/chrom",
+    shell:
+        "mosdepth -t {threads} -n --by {input.bed:q} {params.prefix:q} {input.bam:q}"
+
+
+rule mosdepth_bins:
+    input:
+        bam=f"{BAMS}/{{sample}}.sorted.bam",
+        bai=f"{BAMS}/{{sample}}.sorted.bam.bai",
+        bed=lambda wildcards: config["bin_beds"][wildcards.bin_size],
+    output:
+        summary=f"{RAW}/{{sample}}/{{bin_size}}.mosdepth.summary.txt",
+        regions=f"{RAW}/{{sample}}/{{bin_size}}.regions.bed.gz",
+    threads: THREADS.get("mosdepth", 8)
+    params:
+        prefix=lambda wildcards: f"{RAW}/{wildcards.sample}/{wildcards.bin_size}",
+    shell:
+        "mosdepth -t {threads} -n --by {input.bed:q} {params.prefix:q} {input.bam:q}"
+
+
+rule aggregate_bam_qc:
+    input:
+        quickcheck=expand(f"{RAW}/{{sample}}/quickcheck.ok", sample=SAMPLES),
+        flagstat=expand(f"{RAW}/{{sample}}/samtools.flagstat.txt", sample=SAMPLES),
+        stats=expand(f"{RAW}/{{sample}}/samtools.stats.txt", sample=SAMPLES),
+        idxstats=expand(f"{RAW}/{{sample}}/samtools.idxstats.txt", sample=SAMPLES),
+        chrom=expand(f"{RAW}/{{sample}}/chrom.mosdepth.summary.txt", sample=SAMPLES),
+        bins=expand(f"{RAW}/{{sample}}/{{bin_size}}.regions.bed.gz", sample=SAMPLES, bin_size=BIN_SIZES),
+        manifest=BAM_MANIFEST,
+        canonical=config["canonical_chroms"],
+        excluded=list(EXCLUDED_OVERLAP.values()),
+        gc_tables=list(GC_TABLES.values()),
+    output:
+        sample=f"{TABLES}/sample_bam_qc.tsv",
+        chrom=f"{TABLES}/chromosome_coverage.tsv",
+        bins=f"{TABLES}/bin_coverage.tsv",
+        uniformity=f"{TABLES}/bin_uniformity_summary.tsv",
+        gc=f"{TABLES}/gc_bias_summary.tsv",
+        decisions=f"{TABLES}/qc_decisions.tsv",
+        multi=f"{TABLES}/multi_sample_qc_summary.tsv",
+    params:
+        raw=RAW,
+        tables=TABLES,
+        bin_sizes=" ".join(BIN_SIZES),
+        excluded_overlap=" ".join(f"{key}={value}" for key, value in EXCLUDED_OVERLAP.items()),
+        gc_tables=" ".join(f"{key}={value}" for key, value in GC_TABLES.items()),
+    shell:
+        "python workflow/scripts/aggregate_bam_qc.py "
+        "--manifest {input.manifest:q} "
+        "--raw-dir {params.raw:q} "
+        "--output-dir {params.tables:q} "
+        "--canonical-chroms {input.canonical:q} "
+        "--bin-sizes {params.bin_sizes} "
+        "--excluded-overlap {params.excluded_overlap} "
+        "--gc-table {params.gc_tables}"
+
+
+rule aggregate_library_qc:
+    input:
+        manifest=config["manifest"],
+        fastq=expand(f"{RAW}/{{sample}}/fastq.seqkit_stats.tsv", sample=SAMPLES),
+        sample=f"{TABLES}/sample_bam_qc.tsv",
+        uniformity=f"{TABLES}/bin_uniformity_summary.tsv",
+    output:
+        fastq=f"{TABLES}/fastq_qc.tsv",
+        alignment=f"{TABLES}/alignment_qc.tsv",
+        library=f"{TABLES}/library_qc_summary.tsv",
+    params:
+        raw=RAW,
+        tables=TABLES,
+        preferred_bin_size=PREFERRED_BIN_SIZE,
+    shell:
+        "python workflow/scripts/aggregate_library_qc.py "
+        "--manifest {input.manifest:q} "
+        "--raw-dir {params.raw:q} "
+        "--bam-qc-dir {params.tables:q} "
+        "--output-dir {params.tables:q} "
+        "--preferred-bin-size {params.preferred_bin_size:q}"

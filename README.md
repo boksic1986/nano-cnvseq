@@ -2,12 +2,21 @@
 
 Nano-cnvseq is an early-stage workspace for exploring CNVseq-style copy-number analysis on Qitan nanopore sequencing data.
 
-The current local workspace contains source evidence rather than implementation code:
+The local Windows workspace is the Git source of truth. The canonical GitHub remote is:
+
+```text
+git@github.com:boksic1986/nano-cnvseq.git
+```
+
+The original local evidence artifacts are:
 
 - `齐碳测序仪CNV检测探索.pptx`: exploratory slides for nanopore read QC, chromosome-level aneuploidy, sub-chromosomal CNV calls, bin-size comparison, and real-sample QC.
 - `ncnv.xlsx`: sample/order metadata and de-identified CNV report examples used to understand expected reporting categories.
 
-This directory is not currently a Git repository. Treat it as a project bootstrap workspace until code, tests, and remote mirrors are initialized.
+Current implemented workflow slices are still R&D scaffolding, not production clinical validation:
+
+- BAM-QC from existing BAMs.
+- FASTQ -> minimap2 -> BAM-QC library-quality pilot for the 500bp and 1000bp exploratory samples.
 
 ## Start Here
 
@@ -28,5 +37,4 @@ Build a reproducible development context for converting the existing exploratory
 - preserve confirmed facts from the PPTX/XLSX inputs
 - keep remote execution boundaries compatible with the NIPT/nipt-sim server rules
 - define Codex context documents and project Skills
-- avoid production-path writes until a remote Nano-cnvseq root is explicitly verified
-
+- develop and validate workflow slices only through BS qsub compute jobs

@@ -75,16 +75,24 @@ Confirmed remote roots:
 
 - `docs/analysis_workflow.md`
 - `docs/qc/low_depth_ont_bam_qc_design.md`
+- `docs/qc/minimap2_library_qc.md`
 - `configs/bam_qc_metric_catalog.tsv`
 - `docs/project_structure.md`
 
 ### Workflow implementation
 
 - `workflow/Snakefile`
+- `workflow/Snakefile.minimap2_qc`
 - `workflow/scripts/aggregate_bam_qc.py`
+- `workflow/scripts/aggregate_library_qc.py`
 - `workflow/qsub/run_bam_qc.sh`
 - `workflow/qsub/rerun_bam_qc_aggregate.sh`
+- `workflow/qsub/install_nanoplot.sh`
+- `workflow/qsub/dry_run_minimap2_qc.sh`
+- `workflow/qsub/run_minimap2_qc.sh`
+- `workflow/qsub/run_library_qc_tests.sh`
 - `tests/test_aggregate_bam_qc.py`
+- `tests/test_aggregate_library_qc.py`
 
 ### Remote rules
 
@@ -105,6 +113,8 @@ Confirmed remote roots:
   - compact design spec for the BAM-QC phase
 - `reports/bam_qc_summary_20260618.md`
   - first executed BAM-QC summary for the two existing exploratory BAMs
+- `reports/minimap2_qc_summary_20260621.md`
+  - first executed FASTQ -> minimap2 -> BAM-QC library-quality pilot for the two exploratory FASTQ directories
 
 ## Planned Code Areas
 
