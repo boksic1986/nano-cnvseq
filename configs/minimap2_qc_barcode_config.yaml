@@ -1,0 +1,27 @@
+manifest: configs/minimap2_qc_barcode_samples.tsv
+barcode_components: configs/minimap2_qc_barcode_components.tsv
+output_root: /sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622
+canonical_chroms: configs/canonical_chroms.grch38.tsv
+preferred_bin_size: 1000kb
+bin_sizes:
+  - 100kb
+  - 500kb
+  - 1000kb
+bin_beds:
+  100kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.100kb.bed
+  500kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.500kb.bed
+  1000kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.1000kb.bed
+excluded_overlap:
+  100kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.100kb.excluded_overlap.txt
+  500kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.500kb.excluded_overlap.txt
+  1000kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.1000kb.excluded_overlap.txt
+gc_tables:
+  100kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.100kb.gc.txt
+  500kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.500kb.gc.txt
+  1000kb: /sg2/31.hanyue/project/CNV/CNV_Analysis/bins/grch38.1000kb.gc.txt
+threads:
+  seqkit: 2
+  minimap2: 16
+  samtools_sort: 4
+  samtools_stats: 4
+  mosdepth: 8

@@ -101,7 +101,10 @@ def parse_seqkit_stats(path: Path):
     data_rows = [row for row in rows if row.get("file") and row.get("file") != "file"]
     if not data_rows:
         return {}
-    row = data_rows[0]
+    return parse_seqkit_stats_row(data_rows[0])
+
+
+def parse_seqkit_stats_row(row):
     return {
         "fastq_read_count": parse_number(row.get("num_seqs")),
         "fastq_total_bases": parse_number(row.get("sum_len")),
@@ -159,7 +162,15 @@ def status_reasons(status_map):
     return ";".join(reasons) if reasons else "none"
 
 
-def aggregate(manifest_path, raw_dir, bam_qc_dir, output_dir, preferred_bin_size="1000kb"):
+def aggregate(
+    manifest_path,
+    raw_dir,
+    bam_qc_dir,
+    output_dir,
+    preferred_bin_size="1000kb",
+    barcode_components_path=None,
+    barcode_component_stats_path=None,
+):
     manifest = read_tsv(Path(manifest_path))
     raw_dir = Path(raw_dir)
     bam_qc_dir = Path(bam_qc_dir)
@@ -184,6 +195,7 @@ def aggregate(manifest_path, raw_dir, bam_qc_dir, output_dir, preferred_bin_size
             "sample_id": sample_id,
             "fragment_class": sample.get("fragment_class", NA),
             "fastq_dir": sample.get("fastq_dir", NA),
+            "fastq_paths": sample.get("fastq_paths", NA),
             **{key: fmt(value) for key, value in fastq_qc.items()},
         }
         fastq_rows.append(fastq_row)
@@ -319,6 +331,7 @@ def aggregate(manifest_path, raw_dir, bam_qc_dir, output_dir, preferred_bin_size
             "sample_id",
             "fragment_class",
             "fastq_dir",
+            "fastq_paths",
             "fastq_read_count",
             "fastq_total_bases",
             "fastq_min_length",
@@ -371,6 +384,29 @@ def aggregate(manifest_path, raw_dir, bam_qc_dir, output_dir, preferred_bin_size
         ],
     )
     write_tsv(
+        output_dir / "barcode_library_qc_summary.tsv",
+        summary_rows,
+        [
+            "sample_id",
+            "fragment_class",
+            "fastq_read_count",
+            "fastq_total_bases",
+            "fastq_mean_length",
+            "fastq_n50",
+            "fastq_q20_pct",
+            "primary_mapping_rate",
+            "mapped_primary_reads",
+            "primary_mapped_bases",
+            "estimated_autosome_depth",
+            "read_length_median_bam",
+            "read_length_n50_bam",
+            f"bin_{preferred_bin_size}_zero_bin_rate",
+            f"bin_{preferred_bin_size}_mad_ratio",
+            "sample_qc_status",
+            "library_qc_status",
+        ],
+    )
+    write_tsv(
         output_dir / "real_sample_library_qc_comparison.tsv",
         comparison_rows,
         [
@@ -396,6 +432,87 @@ def aggregate(manifest_path, raw_dir, bam_qc_dir, output_dir, preferred_bin_size
             "review_reasons",
         ],
     )
+    write_tsv(
+        output_dir / "barcode_library_qc_comparison.tsv",
+        comparison_rows,
+        [
+            "sample_id",
+            "fragment_class",
+            "fastq_read_count",
+            "fastq_total_bases",
+            "primary_mapping_rate",
+            "mapped_bases_per_fastq_base",
+            "estimated_autosome_depth",
+            f"bin_{preferred_bin_size}_zero_bin_rate",
+            f"bin_{preferred_bin_size}_mad_ratio",
+            "baseline_primary_mapping_rate",
+            "baseline_estimated_autosome_depth",
+            "baseline_mapped_bases_per_fastq_base",
+            "baseline_mad_ratio",
+            "primary_mapping_status",
+            "depth_status",
+            "zero_bin_status",
+            "bin_uniformity_status",
+            "qc_status",
+            "cnv_ready_status",
+            "review_reasons",
+        ],
+    )
+    write_barcode_component_qc(
+        output_dir / "barcode_component_fastq_qc.tsv",
+        barcode_components_path,
+        barcode_component_stats_path,
+    )
+
+
+def write_barcode_component_qc(output_path, components_path=None, stats_path=None):
+    fieldnames = [
+        "sample_id",
+        "run_id",
+        "run_label",
+        "barcode",
+        "read_class",
+        "fastq_path",
+        "fastq_read_count",
+        "fastq_total_bases",
+        "fastq_min_length",
+        "fastq_mean_length",
+        "fastq_max_length",
+        "fastq_n50",
+        "fastq_q20_pct",
+        "fastq_q30_pct",
+    ]
+    if not components_path:
+        write_tsv(output_path, [], fieldnames)
+        return
+
+    components_path = Path(components_path)
+    if not components_path.exists():
+        write_tsv(output_path, [], fieldnames)
+        return
+    components = read_tsv(components_path)
+    stats_by_file = {}
+    if stats_path and Path(stats_path).exists():
+        for row in read_tsv(Path(stats_path)):
+            path = row.get("file")
+            if path:
+                stats_by_file[path] = parse_seqkit_stats_row(row)
+
+    rows = []
+    for component in components:
+        stats = stats_by_file.get(component.get("fastq_path", ""), {})
+        rows.append(
+            {
+                "sample_id": component.get("sample_id", NA),
+                "run_id": component.get("run_id", NA),
+                "run_label": component.get("run_label", NA),
+                "barcode": component.get("barcode", NA),
+                "read_class": component.get("read_class", NA),
+                "fastq_path": component.get("fastq_path", NA),
+                **{key: fmt(value) for key, value in stats.items()},
+            }
+        )
+    write_tsv(output_path, rows, fieldnames)
 
 
 def main():
@@ -405,6 +522,8 @@ def main():
     parser.add_argument("--bam-qc-dir", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--preferred-bin-size", default="1000kb")
+    parser.add_argument("--barcode-components", default="")
+    parser.add_argument("--barcode-component-stats", default="")
     args = parser.parse_args()
     aggregate(
         manifest_path=args.manifest,
@@ -412,6 +531,8 @@ def main():
         bam_qc_dir=args.bam_qc_dir,
         output_dir=args.output_dir,
         preferred_bin_size=args.preferred_bin_size,
+        barcode_components_path=args.barcode_components,
+        barcode_component_stats_path=args.barcode_component_stats,
     )
 
 

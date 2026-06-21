@@ -112,12 +112,16 @@ Additional implemented slice:
 - real-sample output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621/tables`
 - real-sample comparison table: `real_sample_library_qc_comparison.tsv`
 - real-sample summary report: `reports/real_sample_library_qc_summary_20260621.md`
+- explicit multi-FASTQ barcode input support via `workflow/scripts/write_fastq_file_list.py`
+- barcode-level manifests for merged `BC89`-`BC96` samples and pass/fail component diagnostics
+- qsub barcode dry-run, pilot, and full run completed for two run-level baselines plus eight merged barcode samples
+- barcode-level output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622/tables`
+- barcode-level summary report: `reports/barcode_library_qc_summary_20260622.md`
 
 Next implementation slice:
 
-- review-only chromosome-level and genome-wide CNV signal reports for `20260609_real1`, `20260610_real2`, and `20260610_real3`
-- focused library-loss analysis for real samples, including unmapped composition and optional NanoPlot per-sample reports
-- special review of the `20260610_real3` chr6 high-coverage signal
+- review-only chromosome-level and genome-wide CNV signal reports for barcode samples that are `CNV-ready` or `needs review`
+- focused library-loss analysis for barcode samples, including unmapped composition and optional NanoPlot per-sample reports
 
 ## Deferred
 

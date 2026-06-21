@@ -18,6 +18,7 @@ Current implemented workflow slices are still R&D scaffolding, not production cl
 - BAM-QC from existing BAMs.
 - FASTQ -> minimap2 -> BAM-QC library-quality pilot for the 500bp and 1000bp exploratory samples.
 - FASTQ -> minimap2 -> BAM-QC real-sample library-quality comparison against those two baselines.
+- Barcode-level FASTQ -> minimap2 -> BAM-QC comparison for merged `BC89`-`BC96` samples, with `_fail.fastq` tracked only as component QC.
 
 ## Start Here
 

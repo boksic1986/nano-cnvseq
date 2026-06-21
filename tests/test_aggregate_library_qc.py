@@ -155,6 +155,74 @@ class AggregateLibraryQcTest(unittest.TestCase):
             self.assertEqual(comparison["zero_bin_status"], "PASS")
             self.assertEqual(comparison["bin_uniformity_status"], "PASS")
 
+            barcode_library_rows = read_tsv(out_dir / "barcode_library_qc_summary.tsv")
+            self.assertEqual(barcode_library_rows, read_tsv(out_dir / "library_qc_summary.tsv"))
+            barcode_comparison_rows = read_tsv(out_dir / "barcode_library_qc_comparison.tsv")
+            self.assertEqual(barcode_comparison_rows, comparison_rows)
+
+    def test_aggregate_library_qc_writes_barcode_component_fastq_qc(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            tmp_path = Path(temp_dir)
+            repo_root = Path(__file__).resolve().parents[1]
+            aggregator = load_aggregator(repo_root)
+
+            manifest = tmp_path / "minimap2_qc_samples.tsv"
+            write_text(
+                manifest,
+                "sample_id\tfragment_class\tsample_role\tfastq_dir\tfastq_paths\treference_fasta\treference_fai\texpected_sex\texpected_depth_class\n"
+                "BC89\tbarcode_combined\treal\t\t/run1/BC89.fastq;/run2/BC89.fastq;/run3/BC89.fastq\t/ref.fa\t/ref.fa.fai\tmale\t0.17-0.20x_real\n",
+            )
+            write_text(
+                tmp_path / "raw" / "BC89" / "fastq.seqkit_stats.tsv",
+                "file\tformat\ttype\tnum_seqs\tsum_len\tmin_len\tavg_len\tmax_len\tQ1\tQ2\tQ3\tsum_gap\tN50\tQ20(%)\tQ30(%)\n"
+                "-\tFASTQ\tDNA\t300\t120000\t100\t400.0\t900\t300\t400\t700\t0\t430\t80.0\t42.0\n",
+            )
+
+            bam_tables = tmp_path / "bam_tables"
+            write_text(
+                bam_tables / "sample_bam_qc.tsv",
+                "sample_id\tfragment_class\tmapped_primary_reads\tprimary_mapping_rate\tunmapped_rate\tsecondary_rate\tsupplementary_rate\tprimary_mapped_bases\testimated_autosome_depth\tread_length_median\tread_length_n50\tsample_qc_status\n"
+                "BC89\tbarcode_combined\t270\t0.900\t0.100\t0.200\t0.050\t98000\t0.17\t360\t430\tPASS\n",
+            )
+            write_text(
+                bam_tables / "bin_uniformity_summary.tsv",
+                "sample_id\tfragment_class\tbin_size\tzero_bin_rate\tbin_depth_mad_ratio\tbin_depth_p10_p90_ratio\n"
+                "BC89\tbarcode_combined\t1000kb\t0.003\t0.080\t0.810\n",
+            )
+            components = tmp_path / "barcode_components.tsv"
+            write_text(
+                components,
+                "sample_id\trun_id\trun_label\tbarcode\tread_class\tfastq_path\n"
+                "BC89\t20260609_real1\tchip1\tBC89\tpass\t/run1/BC89.fastq\n"
+                "BC89\t20260609_real1\tchip1\tBC89\tfail\t/run1/BC89_fail.fastq\n",
+            )
+            component_stats = tmp_path / "component.seqkit_stats.tsv"
+            write_text(
+                component_stats,
+                "file\tformat\ttype\tnum_seqs\tsum_len\tmin_len\tavg_len\tmax_len\tQ1\tQ2\tQ3\tsum_gap\tN50\tQ20(%)\tQ30(%)\n"
+                "/run1/BC89.fastq\tFASTQ\tDNA\t100\t40000\t100\t400.0\t900\t300\t400\t700\t0\t430\t80.0\t42.0\n"
+                "/run1/BC89_fail.fastq\tFASTQ\tDNA\t3\t900\t100\t300.0\t500\t200\t300\t400\t0\t330\t20.0\t5.0\n",
+            )
+
+            out_dir = tmp_path / "out"
+            aggregator.aggregate(
+                manifest_path=manifest,
+                raw_dir=tmp_path / "raw",
+                bam_qc_dir=bam_tables,
+                output_dir=out_dir,
+                preferred_bin_size="1000kb",
+                barcode_components_path=components,
+                barcode_component_stats_path=component_stats,
+            )
+
+            component_rows = read_tsv(out_dir / "barcode_component_fastq_qc.tsv")
+            self.assertEqual(len(component_rows), 2)
+            self.assertEqual(component_rows[0]["sample_id"], "BC89")
+            self.assertEqual(component_rows[0]["read_class"], "pass")
+            self.assertEqual(component_rows[0]["fastq_read_count"], "100")
+            self.assertEqual(component_rows[1]["read_class"], "fail")
+            self.assertEqual(component_rows[1]["fastq_total_bases"], "900")
+
 
 if __name__ == "__main__":
     unittest.main()

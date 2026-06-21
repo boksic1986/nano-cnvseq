@@ -43,6 +43,7 @@ docs/
     session_handoff_bam_qc_design_20260618.md
     session_handoff_minimap2_library_qc_20260621.md
     session_handoff_real_sample_library_qc_20260621.md
+    session_handoff_barcode_library_qc_20260622.md
   superpowers/
     specs/
       2026-06-17-docs-bootstrap-design.md
@@ -65,6 +66,12 @@ configs/
   minimap2_qc_real_pilot_samples.tsv
   minimap2_qc_real_samples.tsv
   minimap2_qc_samples.tsv
+  minimap2_qc_barcode_config.yaml
+  minimap2_qc_barcode_samples.tsv
+  minimap2_qc_barcode_components.tsv
+  minimap2_qc_barcode_pilot_config.yaml
+  minimap2_qc_barcode_pilot_samples.tsv
+  minimap2_qc_barcode_pilot_components.tsv
 ```
 
 ## Workflow And Tests
@@ -76,6 +83,7 @@ workflow/
   scripts/
     aggregate_bam_qc.py
     aggregate_library_qc.py
+    write_fastq_file_list.py
   qsub/
     dry_run_minimap2_qc.sh
     dry_run_minimap2_qc_real.sh
@@ -86,13 +94,18 @@ workflow/
     run_minimap2_qc_real.sh
     run_minimap2_qc_real_pilot.sh
     rerun_bam_qc_aggregate.sh
+    dry_run_minimap2_qc_barcode.sh
+    run_minimap2_qc_barcode_pilot.sh
+    run_minimap2_qc_barcode.sh
 tests/
   test_aggregate_bam_qc.py
   test_aggregate_library_qc.py
+  test_write_fastq_file_list.py
 reports/
   bam_qc_summary_20260618.md
   minimap2_qc_summary_20260621.md
   real_sample_library_qc_summary_20260621.md
+  barcode_library_qc_summary_20260622.md
 ```
 
 ## Project Skills

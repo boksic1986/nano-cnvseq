@@ -85,6 +85,7 @@ Confirmed remote roots:
 - `workflow/Snakefile.minimap2_qc`
 - `workflow/scripts/aggregate_bam_qc.py`
 - `workflow/scripts/aggregate_library_qc.py`
+- `workflow/scripts/write_fastq_file_list.py`
 - `workflow/qsub/run_bam_qc.sh`
 - `workflow/qsub/rerun_bam_qc_aggregate.sh`
 - `workflow/qsub/install_nanoplot.sh`
@@ -93,9 +94,13 @@ Confirmed remote roots:
 - `workflow/qsub/dry_run_minimap2_qc_real.sh`
 - `workflow/qsub/run_minimap2_qc_real_pilot.sh`
 - `workflow/qsub/run_minimap2_qc_real.sh`
+- `workflow/qsub/dry_run_minimap2_qc_barcode.sh`
+- `workflow/qsub/run_minimap2_qc_barcode_pilot.sh`
+- `workflow/qsub/run_minimap2_qc_barcode.sh`
 - `workflow/qsub/run_library_qc_tests.sh`
 - `tests/test_aggregate_bam_qc.py`
 - `tests/test_aggregate_library_qc.py`
+- `tests/test_write_fastq_file_list.py`
 
 ### Remote rules
 
@@ -120,6 +125,12 @@ Confirmed remote roots:
   - first executed FASTQ -> minimap2 -> BAM-QC library-quality pilot for the two exploratory FASTQ directories
 - `reports/real_sample_library_qc_summary_20260621.md`
   - first executed real-sample FASTQ -> minimap2 -> BAM-QC comparison against the two exploratory baselines
+- `configs/minimap2_qc_barcode_samples.tsv`
+  - barcode-level manifest for merged `BC89`-`BC96` samples plus run-level baselines
+- `configs/minimap2_qc_barcode_components.tsv`
+  - per-chip pass/fail FASTQ component manifest for barcode-level diagnostics
+- `reports/barcode_library_qc_summary_20260622.md`
+  - first executed barcode-level FASTQ -> minimap2 -> BAM-QC comparison for merged `BC89`-`BC96` samples
 
 ## Planned Code Areas
 

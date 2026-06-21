@@ -23,12 +23,17 @@ TABLES = f"{OUT}/tables"
 THREADS = config.get("threads", {})
 PREFERRED_BIN_SIZE = config.get("preferred_bin_size", "1000kb")
 BAM_MANIFEST = f"{RAW}/minimap2_bam_qc_samples.tsv"
+BARCODE_COMPONENTS = config.get("barcode_components", "")
+BARCODE_COMPONENT_STATS = f"{RAW}/barcode_component.seqkit_stats.tsv"
 
 ALL_OUTPUTS = [
     f"{TABLES}/fastq_qc.tsv",
     f"{TABLES}/alignment_qc.tsv",
     f"{TABLES}/library_qc_summary.tsv",
     f"{TABLES}/real_sample_library_qc_comparison.tsv",
+    f"{TABLES}/barcode_component_fastq_qc.tsv",
+    f"{TABLES}/barcode_library_qc_summary.tsv",
+    f"{TABLES}/barcode_library_qc_comparison.tsv",
     f"{TABLES}/sample_bam_qc.tsv",
     f"{TABLES}/chromosome_coverage.tsv",
     f"{TABLES}/bin_coverage.tsv",
@@ -48,11 +53,12 @@ rule fastq_file_list:
     output:
         f"{RAW}/{{sample}}/fastq_files.txt",
     params:
-        fastq_dir=lambda wildcards: MANIFEST[wildcards.sample]["fastq_dir"],
+        manifest=config["manifest"],
     shell:
-        "find {params.fastq_dir:q} -maxdepth 1 -type f "
-        "\\( -name '*.fastq' -o -name '*.fq' -o -name '*.fastq.gz' -o -name '*.fq.gz' \\) "
-        "| sort > {output:q}; test -s {output:q}"
+        "python workflow/scripts/write_fastq_file_list.py "
+        "--manifest {params.manifest:q} "
+        "--sample-id {wildcards.sample:q} "
+        "--output {output:q}"
 
 
 rule seqkit_fastq_stats:
@@ -251,19 +257,48 @@ rule aggregate_library_qc:
         fastq=expand(f"{RAW}/{{sample}}/fastq.seqkit_stats.tsv", sample=SAMPLES),
         sample=f"{TABLES}/sample_bam_qc.tsv",
         uniformity=f"{TABLES}/bin_uniformity_summary.tsv",
+        component_stats=BARCODE_COMPONENT_STATS,
     output:
         fastq=f"{TABLES}/fastq_qc.tsv",
         alignment=f"{TABLES}/alignment_qc.tsv",
         library=f"{TABLES}/library_qc_summary.tsv",
         comparison=f"{TABLES}/real_sample_library_qc_comparison.tsv",
+        component=f"{TABLES}/barcode_component_fastq_qc.tsv",
+        barcode_library=f"{TABLES}/barcode_library_qc_summary.tsv",
+        barcode_comparison=f"{TABLES}/barcode_library_qc_comparison.tsv",
     params:
         raw=RAW,
         tables=TABLES,
         preferred_bin_size=PREFERRED_BIN_SIZE,
+        barcode_components=BARCODE_COMPONENTS,
     shell:
         "python workflow/scripts/aggregate_library_qc.py "
         "--manifest {input.manifest:q} "
         "--raw-dir {params.raw:q} "
         "--bam-qc-dir {params.tables:q} "
         "--output-dir {params.tables:q} "
-        "--preferred-bin-size {params.preferred_bin_size:q}"
+        "--preferred-bin-size {params.preferred_bin_size:q} "
+        "--barcode-components {params.barcode_components:q} "
+        "--barcode-component-stats {input.component_stats:q}"
+
+
+rule barcode_component_fastq_stats:
+    output:
+        BARCODE_COMPONENT_STATS,
+    threads: THREADS.get("seqkit", 2)
+    params:
+        components=BARCODE_COMPONENTS,
+        files=f"{RAW}/barcode_component_fastq_files.txt",
+    shell:
+        "mkdir -p {RAW:q}; "
+        "if [ -n {params.components:q} ] && [ -s {params.components:q} ]; then "
+        "tail -n +2 {params.components:q} | cut -f6 | awk 'NF' | sort -u > {params.files:q}; "
+        "if [ -s {params.files:q} ]; then "
+        "awk 'NF' {params.files:q} | tr '\\n' '\\0' | "
+        "xargs -0 seqkit stats -j {threads} -a -T > {output:q}; "
+        "else "
+        "printf 'file\\tformat\\ttype\\tnum_seqs\\tsum_len\\tmin_len\\tavg_len\\tmax_len\\tQ1\\tQ2\\tQ3\\tsum_gap\\tN50\\tQ20(%)\\tQ30(%)\\n' > {output:q}; "
+        "fi; "
+        "else "
+        "printf 'file\\tformat\\ttype\\tnum_seqs\\tsum_len\\tmin_len\\tavg_len\\tmax_len\\tQ1\\tQ2\\tQ3\\tsum_gap\\tN50\\tQ20(%)\\tQ30(%)\\n' > {output:q}; "
+        "fi"

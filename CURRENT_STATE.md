@@ -11,7 +11,7 @@ Bootstrap a maintainable development context and first BAM-QC design for the Nan
 - `齐碳测序仪CNV检测探索.pptx`
 - `ncnv.xlsx`
 
-Current work has advanced from BAM-QC design to tested FASTQ -> minimap2 -> BAM-QC library-quality workflow runs for both the two exploratory FASTQ sample directories and the first three discoverable real-sample FASTQ directories. This is still R&D workflow work, not production clinical validation.
+Current work has advanced from BAM-QC design to tested FASTQ -> minimap2 -> BAM-QC library-quality workflow runs for the two exploratory FASTQ sample directories, first run-level real-sample FASTQ directories, and corrected barcode-level `BC89`-`BC96` sample units. This is still R&D workflow work, not production clinical validation.
 
 ## Current Active Task Domain
 
@@ -44,10 +44,12 @@ Supporting docs:
 - `workflow/Snakefile`
 - `workflow/scripts/aggregate_bam_qc.py`
 - `workflow/Snakefile.minimap2_qc`
+- `workflow/scripts/write_fastq_file_list.py`
 - `workflow/scripts/aggregate_library_qc.py`
 - `reports/bam_qc_summary_20260618.md`
 - `reports/minimap2_qc_summary_20260621.md`
 - `reports/real_sample_library_qc_summary_20260621.md`
+- `reports/barcode_library_qc_summary_20260622.md`
 - `docs/qc/minimap2_library_qc.md`
 - `docs/remote_server_rules.md`
 - `docs/plugin_rules.md`
@@ -94,6 +96,19 @@ Supporting docs:
 37. All three real samples are currently `WARN / needs review`, not `FAIL`: depth and 1000kb zero-bin gates passed, but primary mapping rates are 0.871646, 0.820660, and 0.873987, below the 0.90 PASS threshold.
 38. The real-sample FASTQ-to-primary-mapped-base conversion is about 0.60-0.65, below the baseline median of 0.889423.
 39. The current real-sample summary report is `reports/real_sample_library_qc_summary_20260621.md`.
+40. The run-level real-sample IDs `20260609_real1`, `20260610_real2`, and `20260610_real3` are chip/run inputs, not final BC89-BC96 sample units.
+41. The three real run barcode directories each contain pass `BC89.fastq` through `BC96.fastq` plus corresponding `_fail.fastq` files.
+42. The corrected barcode-level manifest is `configs/minimap2_qc_barcode_samples.tsv`; it keeps `20260604_500bp` and `20260605_1000bp` as run-level baselines and adds merged barcode samples `BC89` through `BC96`.
+43. The barcode component manifest is `configs/minimap2_qc_barcode_components.tsv`; it records pass and fail FASTQ components per run and barcode.
+44. qsub dry-run job `4162084` built the 125-job barcode-level DAG.
+45. qsub pilot job `4162086` completed `BC89` plus the two run-level baselines under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_pilot_20260622`.
+46. qsub full run job `4162119` completed 125/125 steps under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622`.
+47. The full barcode-level run generated 10 sorted BAM files, 10 quickcheck `OK` files, `barcode_component_fastq_qc.tsv`, `barcode_library_qc_summary.tsv`, and `barcode_library_qc_comparison.tsv`.
+48. Each `BC89`-`BC96` main FASTQ list contains exactly three pass `BCxx.fastq` files and zero `_fail` or `none` FASTQ references.
+49. The barcode component table has three pass and three fail component rows for every barcode sample.
+50. Barcode-level QC currently marks `BC89` and `BC93` as `CNV-ready`; `BC90`, `BC91`, `BC92`, `BC94`, `BC95`, and `BC96` are `needs review` because primary mapping is 0.886144-0.898945, just below the 0.90 PASS threshold.
+51. All barcode samples pass depth and 1000kb zero-bin gates: estimated autosome depth is 0.342925X-0.397609X and 1000kb zero-bin rate is 0.
+52. The current barcode-level summary report is `reports/barcode_library_qc_summary_20260622.md`.
 
 ## Open Questions
 
@@ -103,11 +118,11 @@ Supporting docs:
 4. Which report examples may be used as validation labels after de-identification?
 5. Which reference genome build, blacklist, GC, and mappability resources should become canonical?
 6. Which R packages should be treated as required for the CNV segmentation stage?
-7. How many more real-sample FASTQ directories should be added to the minimap2 library-QC manifest for empirical BAM-QC threshold calibration?
+7. How should the six barcode samples with 88.6%-89.9% primary mapping be interpreted for CNV signal review?
 8. How should chromosome coverage WARN rows be triaged into likely sex signal, likely CNV signal, GC/mappability artifact, or library artifact?
 9. Should duplicate assessment remain flag-based, or should a separate markdup/duplicate-estimation step be added for library QC?
-10. Why do the real samples retain only about 0.60-0.65 mapped primary bases per FASTQ base compared with about 0.88-0.90 in the two baselines?
+10. Why do the barcode samples cluster just below 90% primary mapping while retaining adequate depth and zero-bin behavior?
 
 ## First Recommended Next Step
 
-Run a review-only downstream CNV signal pass on the three real-sample BAMs from `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_real_20260621`, while separately investigating the real-sample FASTQ-to-primary-mapped-base conversion loss.
+Run a review-only downstream CNV signal pass on the merged barcode BAMs from `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622`, including chromosome-level z-scores, sex-chromosome review, 100kb/500kb/1000kb genome-wide CN profiles, and de-identified report-category comparison for `BC92`-`BC96`.
