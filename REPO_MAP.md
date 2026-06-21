@@ -14,7 +14,7 @@ Current status:
 
 - project policy: local Windows is the Git repository and GitHub source authority
 - canonical GitHub remote: `git@github.com:boksic1986/nano-cnvseq.git`
-- current filesystem must contain `.git` before code development starts
+- local Git repository is initialized and tracks `origin/main`
 - contains source evidence and generated development documentation
 
 ### Source artifacts
@@ -33,6 +33,10 @@ Current status:
 - `CURRENT_STATE.md`
 - `docs/`
 - `.agents/skills/`
+- `configs/`
+- `workflow/`
+- `tests/`
+- `reports/`
 
 ## Remote Roots
 
@@ -70,7 +74,17 @@ Confirmed remote roots:
 ### Analysis methods
 
 - `docs/analysis_workflow.md`
+- `docs/qc/low_depth_ont_bam_qc_design.md`
+- `configs/bam_qc_metric_catalog.tsv`
 - `docs/project_structure.md`
+
+### Workflow implementation
+
+- `workflow/Snakefile`
+- `workflow/scripts/aggregate_bam_qc.py`
+- `workflow/qsub/run_bam_qc.sh`
+- `workflow/qsub/rerun_bam_qc_aggregate.sh`
+- `tests/test_aggregate_bam_qc.py`
 
 ### Remote rules
 
@@ -81,20 +95,25 @@ Confirmed remote roots:
 - `docs/handoff/README.md`
 - `docs/handoff/session_handoff_*.md`
 
+## Current Design Artifacts
+
+- `docs/qc/low_depth_ont_bam_qc_design.md`
+  - low-depth ONT BAM-QC technical design and output contract
+- `configs/bam_qc_metric_catalog.tsv`
+  - canonical metric catalog for the BAM-QC layer
+- `docs/superpowers/specs/2026-06-18-bam-qc-design.md`
+  - compact design spec for the BAM-QC phase
+- `reports/bam_qc_summary_20260618.md`
+  - first executed BAM-QC summary for the two existing exploratory BAMs
+
 ## Planned Code Areas
 
-These directories do not need to exist until implementation begins:
+These directories do not need to exist until broader implementation begins:
 
 - `src/`
   - CNV pipeline code, parsing, QC, binning, segmentation, calling
-- `tests/`
-  - unit tests and fixture-based checks
-- `configs/`
-  - reference paths, bin sizes, thresholds, and remote execution configs
 - `examples/`
   - sanitized small examples and expected outputs
-- `reports/`
-  - generated exploratory reports, kept separate from source evidence
 
 ## Current Data Concepts
 

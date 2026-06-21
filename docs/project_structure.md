@@ -11,11 +11,15 @@ Nano-cnvseq/
   CURRENT_STATE.md
   ncnv.xlsx
   齐碳测序仪CNV检测探索.pptx
+  configs/
   docs/
+  reports/
+  tests/
+  workflow/
   .agents/
 ```
 
-At bootstrap time there is no `src/`, `tests/`, or `.git/`.
+The local Git repository has been initialized and tracks the GitHub remote. There is still no `src/` or `tests/` implementation tree.
 
 ## Generated Documentation
 
@@ -26,14 +30,47 @@ docs/
   project_structure.md
   remote_server_rules.md
   plugin_rules.md
+  qc/
+    low_depth_ont_bam_qc_design.md
   codex/
     context.md
   handoff/
     README.md
     session_handoff_docs_bootstrap_20260617.md
+    session_handoff_env_setup_20260618.md
+    session_handoff_bam_qc_design_20260618.md
   superpowers/
     specs/
+      2026-06-17-docs-bootstrap-design.md
+      2026-06-18-bam-qc-design.md
     plans/
+```
+
+## Configuration And Metric Catalogs
+
+```text
+configs/
+  bam_qc_config.yaml
+  bam_qc_metric_catalog.tsv
+  bam_qc_samples.tsv
+  canonical_chroms.grch38.bed
+  canonical_chroms.grch38.tsv
+```
+
+## Workflow And Tests
+
+```text
+workflow/
+  Snakefile
+  scripts/
+    aggregate_bam_qc.py
+  qsub/
+    run_bam_qc.sh
+    rerun_bam_qc_aggregate.sh
+tests/
+  test_aggregate_bam_qc.py
+reports/
+  bam_qc_summary_20260618.md
 ```
 
 ## Project Skills
@@ -73,4 +110,3 @@ reports/
 ```
 
 Do not create implementation directories just for appearance. Create them when a design and tests require them.
-

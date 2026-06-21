@@ -37,10 +37,10 @@ Record the updated development boundary, confirmed remote paths, and GitHub remo
 
 ## Verification Evidence
 
-- Local Git check still reported no `.git` directory, so the local workspace has not yet been connected to `git@github.com:boksic1986/nano-cnvseq.git`.
+- The local repository was later initialized on `main` and connected to `git@github.com:boksic1986/nano-cnvseq.git`.
 - Project Skill frontmatter files were checked and still start with valid YAML frontmatter delimiters.
 - Repository policy search confirmed the new `node005`, `qsub`, local Git authority, and local no-debugging rules are present in project control docs and Skills.
 
 ## Recommended Next Step
 
-Initialize or connect local Git to `git@github.com:boksic1986/nano-cnvseq.git`, decide whether source PPTX/XLSX should be tracked, then use `/sg2/33.chenjiucheng/project/nano-cnvseq` as the sync mirror and `/sg2/33.chenjiucheng/nano-cnvseq_test` for compute-node outputs.
+Use `/sg2/33.chenjiucheng/project/nano-cnvseq` as the sync mirror and `/sg2/33.chenjiucheng/nano-cnvseq_test` for compute-node outputs, then standardize the BAM-QC command set for future qsub runs.

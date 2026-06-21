@@ -31,7 +31,7 @@ Exit criteria:
 
 ## Phase 1: Repository Initialization
 
-Status: `proposed`
+Status: `completed`
 
 Goal:
 
@@ -44,7 +44,7 @@ Required decisions:
 
 ## Phase 2: Analysis Design
 
-Status: `proposed`
+Status: `in_progress`
 
 Goal:
 
@@ -57,9 +57,15 @@ Required artifacts:
 - fixture policy for de-identified examples
 - validation criteria for QC, sex estimation, aneuploidy, and sub-chromosomal CNV calls
 
+Current design artifacts:
+
+- `docs/qc/low_depth_ont_bam_qc_design.md`
+- `configs/bam_qc_metric_catalog.tsv`
+- `docs/superpowers/specs/2026-06-18-bam-qc-design.md`
+
 ## Phase 3: Minimal Implementation
 
-Status: `proposed`
+Status: `in_progress`
 
 Goal:
 
@@ -67,10 +73,18 @@ Goal:
 
 Candidate first slice:
 
-- parse a small binned count table or generated fixture
-- normalize copy number
-- produce chromosome-level z-scores
-- emit a validation summary
+- Snakemake BAM-QC slice for `samtools quickcheck`, `flagstat`, `stats`, `idxstats`, `mosdepth`, and QC aggregation
+- emit `sample_bam_qc.tsv`, `chromosome_coverage.tsv`, `bin_uniformity_summary.tsv`, `gc_bias_summary.tsv`, `qc_decisions.tsv`, and report-ready plots
+
+Current implemented slice:
+
+- `workflow/Snakefile`
+- `workflow/scripts/aggregate_bam_qc.py`
+- `workflow/qsub/run_bam_qc.sh`
+- `tests/test_aggregate_bam_qc.py`
+- first remote run completed for `20260604_500bp` and `20260605_1000bp`
+- output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/bam_qc/tables`
+- summary report: `reports/bam_qc_summary_20260618.md`
 
 ## Deferred
 
