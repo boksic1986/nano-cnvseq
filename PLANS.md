@@ -117,11 +117,16 @@ Additional implemented slice:
 - qsub barcode dry-run, pilot, and full run completed for two run-level baselines plus eight merged barcode samples
 - barcode-level output tables under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622/tables`
 - barcode-level summary report: `reports/barcode_library_qc_summary_20260622.md`
+- review-only downstream CNV signal workflow in `workflow/Snakefile.cnv_review`
+- barcode CNV review aggregation in `workflow/scripts/aggregate_cnv_review.py`
+- qsub CNV review dry-run, pilot, and full run completed for `BC89` through `BC96`
+- CNV review output tables and plots under `/sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622`
+- CNV signal review report: `reports/barcode_cnv_signal_review_20260622.md`
 
 Next implementation slice:
 
-- review-only chromosome-level and genome-wide CNV signal reports for barcode samples that are `CNV-ready` or `needs review`
-- focused library-loss analysis for barcode samples, including unmapped composition and optional NanoPlot per-sample reports
+- stricter exploratory CNV candidate filter design using cross-bin-size support and confidence tiers
+- focused library-loss analysis for barcode samples, including unmapped composition, low-MAPQ review, and optional NanoPlot per-sample reports
 
 ## Deferred
 

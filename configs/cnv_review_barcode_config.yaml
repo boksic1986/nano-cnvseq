@@ -1,0 +1,9 @@
+sample_manifest: configs/cnv_review_barcode_samples.tsv
+expected_categories: configs/cnv_review_expected_categories.tsv
+qc_input_root: /sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622
+output_root: /sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622
+preferred_bin_size: 1000kb
+bin_sizes:
+  - 100kb
+  - 500kb
+  - 1000kb

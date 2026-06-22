@@ -1,0 +1,6 @@
+sample_id	expected_category	expected_locus	expected_classification
+BC92	vus_duplication	chr22q11.23	uncertain_significance
+BC93	pathogenic_deletion	chr15q11.2	pathogenic
+BC94	pathogenic_trisomy	chr21	pathogenic
+BC95	pathogenic_45x_mosaic	sex_chromosome	pathogenic
+BC96	negative_no_detected_cnv	NA	negative

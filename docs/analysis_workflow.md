@@ -170,3 +170,18 @@ Minimum gates before claiming a workflow works:
 6. Known examples are compared by sample ID and result class, not by personal name.
 7. All output paths are outside production reference, baseline, and result directories.
 
+## Current Review-Only CNV Signal Slice
+
+The first downstream CNV signal review workflow is `workflow/Snakefile.cnv_review`. It consumes the completed barcode-level QC output under `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622` and writes review outputs under `/sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622`.
+
+Current outputs include:
+
+- chromosome robust z-score summary
+- sex-chromosome review
+- 100kb, 500kb, and 1000kb bin CN profiles
+- exploratory segment candidates
+- de-identified report-category comparison for `BC92` through `BC96`
+- mapping-loss triage for `BC89` through `BC96`
+- genome-wide CN SVG plots for each barcode and bin size
+
+This slice is explicitly review-only. It should be used to design stricter candidate filters and validation checks, not as a clinical CNV caller.

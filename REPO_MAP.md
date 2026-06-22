@@ -83,8 +83,10 @@ Confirmed remote roots:
 
 - `workflow/Snakefile`
 - `workflow/Snakefile.minimap2_qc`
+- `workflow/Snakefile.cnv_review`
 - `workflow/scripts/aggregate_bam_qc.py`
 - `workflow/scripts/aggregate_library_qc.py`
+- `workflow/scripts/aggregate_cnv_review.py`
 - `workflow/scripts/write_fastq_file_list.py`
 - `workflow/qsub/run_bam_qc.sh`
 - `workflow/qsub/rerun_bam_qc_aggregate.sh`
@@ -97,10 +99,15 @@ Confirmed remote roots:
 - `workflow/qsub/dry_run_minimap2_qc_barcode.sh`
 - `workflow/qsub/run_minimap2_qc_barcode_pilot.sh`
 - `workflow/qsub/run_minimap2_qc_barcode.sh`
+- `workflow/qsub/dry_run_cnv_review_barcode.sh`
+- `workflow/qsub/run_cnv_review_barcode_pilot.sh`
+- `workflow/qsub/run_cnv_review_barcode.sh`
+- `workflow/qsub/run_cnv_review_tests.sh`
 - `workflow/qsub/run_library_qc_tests.sh`
 - `tests/test_aggregate_bam_qc.py`
 - `tests/test_aggregate_library_qc.py`
 - `tests/test_write_fastq_file_list.py`
+- `tests/test_aggregate_cnv_review.py`
 
 ### Remote rules
 
@@ -131,6 +138,12 @@ Confirmed remote roots:
   - per-chip pass/fail FASTQ component manifest for barcode-level diagnostics
 - `reports/barcode_library_qc_summary_20260622.md`
   - first executed barcode-level FASTQ -> minimap2 -> BAM-QC comparison for merged `BC89`-`BC96` samples
+- `configs/cnv_review_barcode_samples.tsv`
+  - barcode CNV review manifest for `BC89` through `BC96`
+- `configs/cnv_review_expected_categories.tsv`
+  - de-identified expected report categories for `BC92` through `BC96`
+- `reports/barcode_cnv_signal_review_20260622.md`
+  - first executed review-only CNV signal summary for merged `BC89`-`BC96` samples
 
 ## Planned Code Areas
 

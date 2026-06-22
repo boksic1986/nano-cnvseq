@@ -1,0 +1,9 @@
+sample_id	expected_sex	qc_status	cnv_ready_status	qc_review_reason
+BC89	male	PASS	CNV-ready	none
+BC90	female	WARN	needs review	primary_mapping
+BC91	female	WARN	needs review	primary_mapping
+BC92	unknown	WARN	needs review	primary_mapping
+BC93	unknown	PASS	CNV-ready	none
+BC94	unknown	WARN	needs review	primary_mapping
+BC95	unknown	WARN	needs review	primary_mapping
+BC96	unknown	WARN	needs review	primary_mapping

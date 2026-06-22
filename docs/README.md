@@ -19,10 +19,11 @@ Nano-cnvseq is still an R&D workspace, but it now has tested workflow slices for
 11. `../reports/minimap2_qc_summary_20260621.md`
 12. `../reports/real_sample_library_qc_summary_20260621.md`
 13. `../reports/barcode_library_qc_summary_20260622.md`
-14. `remote_server_rules.md`
-15. `plugin_rules.md`
-16. `handoff/README.md`
-17. the latest relevant `handoff/session_handoff_*.md`
+14. `../reports/barcode_cnv_signal_review_20260622.md`
+15. `remote_server_rules.md`
+16. `plugin_rules.md`
+17. `handoff/README.md`
+18. the latest relevant `handoff/session_handoff_*.md`
 
 ## What Each Doc Is For
 
@@ -40,6 +41,8 @@ Nano-cnvseq is still an R&D workspace, but it now has tested workflow slices for
   - First executed real-sample library-QC comparison against the two exploratory baselines.
 - `../reports/barcode_library_qc_summary_20260622.md`
   - First executed barcode-level library-QC comparison for merged `BC89`-`BC96` samples.
+- `../reports/barcode_cnv_signal_review_20260622.md`
+  - First executed review-only downstream CNV signal pass for merged `BC89`-`BC96` samples.
 - `project_structure.md`
   - Current and planned repository layout.
 - `remote_server_rules.md`

@@ -44,6 +44,7 @@ docs/
     session_handoff_minimap2_library_qc_20260621.md
     session_handoff_real_sample_library_qc_20260621.md
     session_handoff_barcode_library_qc_20260622.md
+    session_handoff_cnv_signal_review_20260622.md
   superpowers/
     specs/
       2026-06-17-docs-bootstrap-design.md
@@ -72,6 +73,11 @@ configs/
   minimap2_qc_barcode_pilot_config.yaml
   minimap2_qc_barcode_pilot_samples.tsv
   minimap2_qc_barcode_pilot_components.tsv
+  cnv_review_barcode_config.yaml
+  cnv_review_barcode_samples.tsv
+  cnv_review_barcode_pilot_config.yaml
+  cnv_review_barcode_pilot_samples.tsv
+  cnv_review_expected_categories.tsv
 ```
 
 ## Workflow And Tests
@@ -80,9 +86,11 @@ configs/
 workflow/
   Snakefile
   Snakefile.minimap2_qc
+  Snakefile.cnv_review
   scripts/
     aggregate_bam_qc.py
     aggregate_library_qc.py
+    aggregate_cnv_review.py
     write_fastq_file_list.py
   qsub/
     dry_run_minimap2_qc.sh
@@ -97,15 +105,21 @@ workflow/
     dry_run_minimap2_qc_barcode.sh
     run_minimap2_qc_barcode_pilot.sh
     run_minimap2_qc_barcode.sh
+    dry_run_cnv_review_barcode.sh
+    run_cnv_review_barcode_pilot.sh
+    run_cnv_review_barcode.sh
+    run_cnv_review_tests.sh
 tests/
   test_aggregate_bam_qc.py
   test_aggregate_library_qc.py
+  test_aggregate_cnv_review.py
   test_write_fastq_file_list.py
 reports/
   bam_qc_summary_20260618.md
   minimap2_qc_summary_20260621.md
   real_sample_library_qc_summary_20260621.md
   barcode_library_qc_summary_20260622.md
+  barcode_cnv_signal_review_20260622.md
 ```
 
 ## Project Skills

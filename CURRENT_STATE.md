@@ -11,11 +11,11 @@ Bootstrap a maintainable development context and first BAM-QC design for the Nan
 - `齐碳测序仪CNV检测探索.pptx`
 - `ncnv.xlsx`
 
-Current work has advanced from BAM-QC design to tested FASTQ -> minimap2 -> BAM-QC library-quality workflow runs for the two exploratory FASTQ sample directories, first run-level real-sample FASTQ directories, and corrected barcode-level `BC89`-`BC96` sample units. This is still R&D workflow work, not production clinical validation.
+Current work has advanced from BAM-QC design to tested FASTQ -> minimap2 -> BAM-QC library-quality workflow runs for the two exploratory FASTQ sample directories, first run-level real-sample FASTQ directories, corrected barcode-level `BC89`-`BC96` sample units, and a review-only downstream CNV signal pass for `BC89`-`BC96`. This is still R&D workflow work, not production clinical validation.
 
 ## Current Active Task Domain
 
-Library-QC and BAM-QC execution for low-depth ONT WGS CNV-seq, plus project documentation, Codex context, local Skills, and plugin/server operating rules.
+Library-QC, BAM-QC, and review-only CNV signal execution for low-depth ONT WGS CNV-seq, plus project documentation, Codex context, local Skills, and plugin/server operating rules.
 
 ## Current Source Of Truth
 
@@ -46,10 +46,13 @@ Supporting docs:
 - `workflow/Snakefile.minimap2_qc`
 - `workflow/scripts/write_fastq_file_list.py`
 - `workflow/scripts/aggregate_library_qc.py`
+- `workflow/Snakefile.cnv_review`
+- `workflow/scripts/aggregate_cnv_review.py`
 - `reports/bam_qc_summary_20260618.md`
 - `reports/minimap2_qc_summary_20260621.md`
 - `reports/real_sample_library_qc_summary_20260621.md`
 - `reports/barcode_library_qc_summary_20260622.md`
+- `reports/barcode_cnv_signal_review_20260622.md`
 - `docs/qc/minimap2_library_qc.md`
 - `docs/remote_server_rules.md`
 - `docs/plugin_rules.md`
@@ -109,6 +112,17 @@ Supporting docs:
 50. Barcode-level QC currently marks `BC89` and `BC93` as `CNV-ready`; `BC90`, `BC91`, `BC92`, `BC94`, `BC95`, and `BC96` are `needs review` because primary mapping is 0.886144-0.898945, just below the 0.90 PASS threshold.
 51. All barcode samples pass depth and 1000kb zero-bin gates: estimated autosome depth is 0.342925X-0.397609X and 1000kb zero-bin rate is 0.
 52. The current barcode-level summary report is `reports/barcode_library_qc_summary_20260622.md`.
+53. The review-only downstream CNV signal workflow is `workflow/Snakefile.cnv_review`.
+54. The CNV review aggregation script is `workflow/scripts/aggregate_cnv_review.py`.
+55. qsub job `4162211` passed five focused CNV review unit tests after red/green fixes for zero-depth segments and sex-chromosome expected-category matching.
+56. qsub job `4162212` completed the CNV review dry-run; the DAG covered `BC89` through `BC96`, 6 core tables, and 24 SVG plots.
+57. qsub job `4162216` completed the CNV review pilot for `BC89`, `BC93`, and `BC96`.
+58. qsub job `4162217` completed the full CNV review for `BC89` through `BC96`.
+59. The CNV review output root is `/sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622`.
+60. The full CNV review generated `bin_cn_profile.tsv` (321473 lines), `chromosome_signal_summary.tsv` (193 lines), `mapping_loss_triage.tsv` (9 lines), `report_category_comparison.tsv` (6 lines), `segment_candidates.tsv` (2131 lines), `sex_chromosome_review.tsv` (9 lines), and 24 SVG genome-wide CN plots.
+61. The de-identified report-category comparison contains only `BC92` through `BC96`.
+62. At review-only signal level, `BC92`, `BC93`, `BC94`, and `BC95` are category-consistent; `BC96` remains `review` because the negative expected category has exploratory gain/loss candidates.
+63. `BC95` 45,X-style expected category is matched through sex-chromosome chromosome-level loss signal, not autosomal segment calling.
 
 ## Open Questions
 
@@ -118,11 +132,12 @@ Supporting docs:
 4. Which report examples may be used as validation labels after de-identification?
 5. Which reference genome build, blacklist, GC, and mappability resources should become canonical?
 6. Which R packages should be treated as required for the CNV segmentation stage?
-7. How should the six barcode samples with 88.6%-89.9% primary mapping be interpreted for CNV signal review?
-8. How should chromosome coverage WARN rows be triaged into likely sex signal, likely CNV signal, GC/mappability artifact, or library artifact?
-9. Should duplicate assessment remain flag-based, or should a separate markdup/duplicate-estimation step be added for library QC?
-10. Why do the barcode samples cluster just below 90% primary mapping while retaining adequate depth and zero-bin behavior?
+7. Which stricter filters should be applied to exploratory segment candidates before they become formal candidate CNV calls?
+8. How should the six barcode samples with 88.6%-89.9% primary mapping be interpreted after focused mapping-loss decomposition?
+9. How should chromosome coverage WARN rows be triaged into likely sex signal, likely CNV signal, GC/mappability artifact, or library artifact?
+10. Should duplicate assessment remain flag-based, or should a separate markdup/duplicate-estimation step be added for library QC?
+11. Why do the barcode samples cluster just below 90% primary mapping while retaining adequate depth and zero-bin behavior?
 
 ## First Recommended Next Step
 
-Run a review-only downstream CNV signal pass on the merged barcode BAMs from `/sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622`, including chromosome-level z-scores, sex-chromosome review, 100kb/500kb/1000kb genome-wide CN profiles, and de-identified report-category comparison for `BC92`-`BC96`.
+Design the first stricter exploratory CNV candidate filter set using the completed CNV review outputs, with cross-bin-size support, low-confidence single-bin down-ranking, expected-locus prioritization, and focused mapping-loss decomposition for the six mapping-WARN barcode samples.

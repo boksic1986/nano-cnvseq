@@ -19,6 +19,7 @@ Current implemented workflow slices are still R&D scaffolding, not production cl
 - FASTQ -> minimap2 -> BAM-QC library-quality pilot for the 500bp and 1000bp exploratory samples.
 - FASTQ -> minimap2 -> BAM-QC real-sample library-quality comparison against those two baselines.
 - Barcode-level FASTQ -> minimap2 -> BAM-QC comparison for merged `BC89`-`BC96` samples, with `_fail.fastq` tracked only as component QC.
+- Review-only downstream CNV signal pass for `BC89`-`BC96`, including chromosome robust z-scores, sex-chromosome review, exploratory segment candidates, de-identified report-category comparison, and genome-wide CN SVG plots.
 
 ## Start Here
 
