@@ -122,9 +122,13 @@ Additional implemented slice:
 - qsub CNV review dry-run, pilot, and full run completed for `BC89` through `BC96`
 - CNV review output tables and plots under `/sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622`
 - CNV signal review report: `reports/barcode_cnv_signal_review_20260622.md`
+- refreshed WisecondorX-style genome-wide CN SVG rendering with horizontal bin marks, fixed log2-ratio y-axis, dotted 1n/3n references, clipping markers, and horizontal segment overlays
+- barcode QC SVG outputs under `/sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622/qc_plots`
+- local synced result browser at `D:\pipeline\Nano-cnvseq_results\cnv_review_barcode_20260622\index.html`
 
 Next implementation slice:
 
+- visual review of refreshed CNV/QC SVGs with the user
 - stricter exploratory CNV candidate filter design using cross-bin-size support and confidence tiers
 - focused library-loss analysis for barcode samples, including unmapped composition, low-MAPQ review, and optional NanoPlot per-sample reports
 

@@ -8,7 +8,7 @@ The barcode-level downstream CNV signal review completed for `BC89` through `BC9
 /sg2/33.chenjiucheng/nano-cnvseq_test/minimap2_qc_barcode_20260622
 ```
 
-This run did not realign FASTQ and did not rerun BAM-QC. It reused existing `bin_coverage.tsv`, `chromosome_coverage.tsv`, `barcode_library_qc_comparison.tsv`, and `sample_bam_qc.tsv` to produce review-only CNV signal tables and genome-wide CN SVG plots under:
+This run did not realign FASTQ and did not rerun BAM-QC. It reused existing `bin_coverage.tsv`, `chromosome_coverage.tsv`, `barcode_library_qc_comparison.tsv`, `sample_bam_qc.tsv`, `bin_uniformity_summary.tsv`, and `barcode_component_fastq_qc.tsv` to produce review-only CNV signal tables, genome-wide CN SVG plots, and barcode QC SVG summaries under:
 
 ```text
 /sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622
@@ -18,7 +18,7 @@ All conclusions here are exploratory signal review results. They are not clinica
 
 ## Core Outputs
 
-The workflow generated six core tables and 24 genome-wide CN SVG plots:
+The workflow generated six core tables, 24 genome-wide CN SVG plots, and five QC SVG plots:
 
 | Output | Lines | Notes |
 |---|---:|---|
@@ -29,6 +29,9 @@ The workflow generated six core tables and 24 genome-wide CN SVG plots:
 | `report_category_comparison.tsv` | 6 | Header plus de-identified `BC92`-`BC96` expected-category comparison |
 | `mapping_loss_triage.tsv` | 9 | Header plus `BC89`-`BC96` mapping-loss review |
 | `plots/*.svg` | 24 files | 8 samples x 3 bin sizes |
+| `qc_plots/*.svg` | 5 files | Library overview, mapping-loss composition, bin uniformity, sex-chromosome ratios, and pass/fail component yield |
+
+The refreshed genome-wide SVGs are WisecondorX-style review plots: log2 ratio on a fixed -1.25 to 1.0 y-axis, horizontal bin marks rather than continuous CN polylines, 1n/2n/3n reference lines, clipping markers for out-of-range bins, and horizontal segment overlays.
 
 ## Library Caveat
 
@@ -95,15 +98,23 @@ Remote execution followed the BS boundary: submit from `node005`, execute throug
 
 Latest verification jobs:
 
-- Unit tests: qsub job `4162211`, `Ran 5 tests ... OK`.
-- Dry-run: qsub job `4162212`, DAG contained `aggregate_cnv_review` and `all`, with outputs for 8 barcode samples and 24 SVG plots.
-- Pilot: qsub job `4162216`, completed `2 of 2 steps`.
-- Full run: qsub job `4162217`, completed `2 of 2 steps`.
+- Unit tests: qsub job `4162703`, `Ran 7 tests ... OK`, including plot-shape and QC-plot regression tests.
+- Dry-run: qsub job `4162706`, DAG contained 24 genome-wide SVG outputs and five `qc_plots/*.svg` outputs.
+- Full refreshed plot run: qsub job `4162709`, completed `2 of 2 steps`.
 
 Earlier red/green evidence during development:
 
 - Initial missing-script test failed as expected in qsub job `4162168`.
 - Zero-depth segment regression failed before the fix in qsub job `4162193` and passed after the fix in qsub job `4162195`.
+- The WisecondorX-style plot regression failed before the fix in qsub job `4162690` because the genome-wide SVG still contained `<polyline>` and the QC plot interface was missing.
+
+Remote output validation after qsub job `4162709`:
+
+- Genome-wide SVG count: 24.
+- QC SVG count: 5.
+- Core table count: 6.
+- `<polyline>` hits in `plots/*.genome_wide_cn.svg`: 0.
+- Local synced overview: `D:\pipeline\Nano-cnvseq_results\cnv_review_barcode_20260622\index.html`.
 
 ## Limitations
 

@@ -182,6 +182,9 @@ Current outputs include:
 - exploratory segment candidates
 - de-identified report-category comparison for `BC92` through `BC96`
 - mapping-loss triage for `BC89` through `BC96`
-- genome-wide CN SVG plots for each barcode and bin size
+- WisecondorX-style genome-wide log2-ratio SVG plots for each barcode and bin size
+- barcode QC SVG summaries for library QC, mapping-loss composition, bin uniformity, sex-chromosome ratio, and pass/fail component yield
+
+The refreshed genome-wide plots use horizontal bin marks rather than continuous CN polylines, a fixed log2-ratio y-axis from -1.25 to 1.0, 1n/2n/3n reference lines, clipping markers for out-of-range bins, and horizontal segment overlays.
 
 This slice is explicitly review-only. It should be used to design stricter candidate filters and validation checks, not as a clinical CNV caller.

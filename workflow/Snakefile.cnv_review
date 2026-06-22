@@ -16,6 +16,7 @@ OUT = config["output_root"]
 INPUT_TABLES = f"{config['qc_input_root']}/tables"
 TABLES = f"{OUT}/tables"
 PLOTS = f"{OUT}/plots"
+QC_PLOTS = f"{OUT}/qc_plots"
 PREFERRED_BIN_SIZE = config.get("preferred_bin_size", "1000kb")
 
 CORE_TABLES = [
@@ -31,11 +32,18 @@ PLOT_OUTPUTS = expand(
     sample=SAMPLES,
     bin_size=BIN_SIZES,
 )
+QC_PLOT_OUTPUTS = [
+    f"{QC_PLOTS}/barcode_library_qc_overview.svg",
+    f"{QC_PLOTS}/mapping_loss_composition.svg",
+    f"{QC_PLOTS}/bin_uniformity_by_size.svg",
+    f"{QC_PLOTS}/sex_chromosome_ratio.svg",
+    f"{QC_PLOTS}/barcode_component_yield.svg",
+]
 
 
 rule all:
     input:
-        CORE_TABLES + PLOT_OUTPUTS
+        CORE_TABLES + PLOT_OUTPUTS + QC_PLOT_OUTPUTS
 
 
 rule aggregate_cnv_review:
@@ -46,6 +54,8 @@ rule aggregate_cnv_review:
         chrom_coverage=f"{INPUT_TABLES}/chromosome_coverage.tsv",
         barcode_comparison=f"{INPUT_TABLES}/barcode_library_qc_comparison.tsv",
         sample_bam_qc=f"{INPUT_TABLES}/sample_bam_qc.tsv",
+        bin_uniformity=f"{INPUT_TABLES}/bin_uniformity_summary.tsv",
+        barcode_components=f"{INPUT_TABLES}/barcode_component_fastq_qc.tsv",
     output:
         chrom=f"{TABLES}/chromosome_signal_summary.tsv",
         sex=f"{TABLES}/sex_chromosome_review.tsv",
@@ -54,10 +64,12 @@ rule aggregate_cnv_review:
         report=f"{TABLES}/report_category_comparison.tsv",
         mapping=f"{TABLES}/mapping_loss_triage.tsv",
         plots=PLOT_OUTPUTS,
+        qc_plots=QC_PLOT_OUTPUTS,
     params:
         input_tables=INPUT_TABLES,
         output_dir=TABLES,
         plots_dir=PLOTS,
+        qc_plots_dir=QC_PLOTS,
         bin_sizes=" ".join(BIN_SIZES),
         preferred_bin_size=PREFERRED_BIN_SIZE,
     shell:
@@ -68,4 +80,5 @@ rule aggregate_cnv_review:
         "--expected-categories {input.expected_categories:q} "
         "--bin-sizes {params.bin_sizes} "
         "--preferred-bin-size {params.preferred_bin_size:q} "
-        "--plots-dir {params.plots_dir:q}"
+        "--plots-dir {params.plots_dir:q} "
+        "--qc-plots-dir {params.qc_plots_dir:q}"

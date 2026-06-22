@@ -123,6 +123,12 @@ Supporting docs:
 61. The de-identified report-category comparison contains only `BC92` through `BC96`.
 62. At review-only signal level, `BC92`, `BC93`, `BC94`, and `BC95` are category-consistent; `BC96` remains `review` because the negative expected category has exploratory gain/loss candidates.
 63. `BC95` 45,X-style expected category is matched through sex-chromosome chromosome-level loss signal, not autosomal segment calling.
+64. The genome-wide CN SVG plots were refreshed to WisecondorX-style log2-ratio plots: bin-level horizontal marks, fixed y-axis from -1.25 to 1.0, 1n/2n/3n references, clipping markers for out-of-range bins, and horizontal segment overlays.
+65. The CNV review workflow now generates five barcode QC SVG summaries under `/sg2/33.chenjiucheng/nano-cnvseq_test/cnv_review_barcode_20260622/qc_plots`.
+66. qsub job `4162703` passed seven CNV review unit tests, including plot-shape and QC-plot output regression tests.
+67. qsub job `4162706` confirmed the refreshed DAG includes 24 genome-wide SVGs and five QC SVGs.
+68. qsub job `4162709` completed the refreshed full CNV review; remote validation found 24 genome-wide SVGs, five QC SVGs, six core tables, and zero `<polyline>` hits in genome-wide CN plots.
+69. The refreshed tables, genome-wide plots, QC plots, and logs were synced locally to `D:\pipeline\Nano-cnvseq_results\cnv_review_barcode_20260622`, with a local overview at `D:\pipeline\Nano-cnvseq_results\cnv_review_barcode_20260622\index.html`.
 
 ## Open Questions
 
@@ -140,4 +146,4 @@ Supporting docs:
 
 ## First Recommended Next Step
 
-Design the first stricter exploratory CNV candidate filter set using the completed CNV review outputs, with cross-bin-size support, low-confidence single-bin down-ranking, expected-locus prioritization, and focused mapping-loss decomposition for the six mapping-WARN barcode samples.
+Review the refreshed WisecondorX-style genome-wide plots and QC SVG summaries, then design the first stricter exploratory CNV candidate filter set with cross-bin-size support, low-confidence single-bin down-ranking, expected-locus prioritization, and focused mapping-loss decomposition for the six mapping-WARN barcode samples.

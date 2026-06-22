@@ -350,6 +350,150 @@ class AggregateCnvReviewTest(unittest.TestCase):
             self.assertEqual(comparison[0]["category_match_status"], "consistent")
             self.assertEqual(comparison[0]["review_notes"], "expected_locus_signal_observed")
 
+    def test_genomewide_svg_uses_horizontal_marks_without_polyline(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            tmp_path = Path(temp_dir)
+            repo_root = Path(__file__).resolve().parents[1]
+            aggregator = load_aggregator(repo_root)
+
+            input_tables = tmp_path / "input" / "tables"
+            write_text(
+                input_tables / "bin_coverage.tsv",
+                "sample_id\tfragment_class\tbin_size\tchrom\tstart\tend\tgc\texcluded_frac\traw_depth\tnormalized_depth\tusable\tbin_flags\n"
+                "BC89\tbarcode_combined\t1000kb\tchr1\t0\t1000\t0.4\t0\t10\t1\ttrue\t\n"
+                "BC89\tbarcode_combined\t1000kb\tchr1\t1000\t2000\t0.4\t0\t30\t3\ttrue\t\n"
+                "BC89\tbarcode_combined\t1000kb\tchr1\t2000\t3000\t0.4\t0\t31\t3.1\ttrue\t\n"
+                "BC89\tbarcode_combined\t1000kb\tchr1\t3000\t4000\t0.4\t0\t32\t3.2\ttrue\t\n"
+                "BC89\tbarcode_combined\t1000kb\tchr2\t0\t1000\t0.4\t0\t2\t0.2\ttrue\t\n"
+                "BC89\tbarcode_combined\t1000kb\tchr2\t1000\t2000\t0.4\t0\t10\t1\tfalse\texcluded\n",
+            )
+            write_text(
+                input_tables / "chromosome_coverage.tsv",
+                "sample_id\tfragment_class\tchrom\trole\tchrom_length\tchr_mean_depth\tchr_fold_vs_autosome_median\tchr_robust_z\tchrom_status\n"
+                "BC89\tbarcode_combined\tchr1\tautosome\t4000\t25.75\t1.0\t0\tPASS\n"
+                "BC89\tbarcode_combined\tchr2\tautosome\t2000\t6\t0.3\t-4.2\tWARN\n",
+            )
+            write_text(
+                input_tables / "barcode_library_qc_comparison.tsv",
+                "sample_id\tfragment_class\tprimary_mapping_rate\tmapped_bases_per_fastq_base\testimated_autosome_depth\tprimary_mapping_status\tqc_status\tcnv_ready_status\treview_reasons\n"
+                "BC89\tbarcode_combined\t0.907036\t0.639313\t0.379916\tPASS\tPASS\tCNV-ready\tnone\n",
+            )
+            write_text(
+                input_tables / "sample_bam_qc.tsv",
+                "sample_id\tfragment_class\tunmapped_rate\tsecondary_rate\tsupplementary_rate\tchrX_auto_ratio\tchrY_auto_ratio\n"
+                "BC89\tbarcode_combined\t0.092964\t0.2\t0.04\t0.5\t0.02\n",
+            )
+            samples = tmp_path / "samples.tsv"
+            write_text(
+                samples,
+                "sample_id\texpected_sex\tqc_status\tcnv_ready_status\n"
+                "BC89\tmale\tPASS\tCNV-ready\n",
+            )
+            expected = tmp_path / "expected.tsv"
+            write_text(
+                expected,
+                "sample_id\texpected_category\texpected_locus\texpected_classification\n"
+                "BC89\tmetadata_only\tNA\tNA\n",
+            )
+
+            out_dir = tmp_path / "out"
+            plots_dir = out_dir / "plots"
+            aggregator.aggregate(
+                input_tables_dir=input_tables,
+                output_dir=out_dir,
+                sample_manifest_path=samples,
+                expected_categories_path=expected,
+                bin_sizes=["1000kb"],
+                preferred_bin_size="1000kb",
+                plots_dir=plots_dir,
+            )
+
+            svg = (plots_dir / "BC89.1000kb.genome_wide_cn.svg").read_text(encoding="utf-8")
+            self.assertNotIn("<polyline", svg)
+            self.assertIn('class="bin-mark', svg)
+            self.assertIn('class="reference-line neutral-line"', svg)
+            self.assertIn('class="reference-line one-n-line"', svg)
+            self.assertIn('class="reference-line three-n-line"', svg)
+            self.assertIn('class="segment-line', svg)
+            self.assertIn('class="clipped-high"', svg)
+            self.assertIn('class="clipped-low"', svg)
+
+    def test_qc_plots_are_written_from_barcode_qc_tables(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            tmp_path = Path(temp_dir)
+            repo_root = Path(__file__).resolve().parents[1]
+            aggregator = load_aggregator(repo_root)
+
+            input_tables = tmp_path / "input" / "tables"
+            write_text(
+                input_tables / "bin_coverage.tsv",
+                "sample_id\tfragment_class\tbin_size\tchrom\tstart\tend\tgc\texcluded_frac\traw_depth\tnormalized_depth\tusable\tbin_flags\n"
+                "BC89\tbarcode_combined\t1000kb\tchr1\t0\t1000\t0.4\t0\t10\t1\ttrue\t\n",
+            )
+            write_text(
+                input_tables / "chromosome_coverage.tsv",
+                "sample_id\tfragment_class\tchrom\trole\tchrom_length\tchr_mean_depth\tchr_fold_vs_autosome_median\tchr_robust_z\tchrom_status\n"
+                "BC89\tbarcode_combined\tchr1\tautosome\t1000\t10\t1.0\t0\tPASS\n",
+            )
+            write_text(
+                input_tables / "barcode_library_qc_comparison.tsv",
+                "sample_id\tfragment_class\tfastq_read_count\tfastq_total_bases\tprimary_mapping_rate\tmapped_bases_per_fastq_base\testimated_autosome_depth\tbin_1000kb_zero_bin_rate\tbin_1000kb_mad_ratio\tprimary_mapping_status\tqc_status\tcnv_ready_status\treview_reasons\n"
+                "BC89\tbarcode_combined\t1000\t500000\t0.907036\t0.639313\t0.379916\t0\t0.24\tPASS\tPASS\tCNV-ready\tnone\n",
+            )
+            write_text(
+                input_tables / "sample_bam_qc.tsv",
+                "sample_id\tfragment_class\tunmapped_rate\tsecondary_rate\tsupplementary_rate\tchrX_auto_ratio\tchrY_auto_ratio\n"
+                "BC89\tbarcode_combined\t0.092964\t0.277449\t0.027346\t0.5\t0.02\n",
+            )
+            write_text(
+                input_tables / "bin_uniformity_summary.tsv",
+                "sample_id\tfragment_class\tbin_size\tn_bins\tusable_bins\tmean_depth\tmedian_depth\tbin_depth_cv\tbin_depth_mad_ratio\tzero_bin_rate\n"
+                "BC89\tbarcode_combined\t100kb\t10\t10\t1\t1\t0.2\t0.24\t0\n"
+                "BC89\tbarcode_combined\t1000kb\t10\t10\t1\t1\t0.1\t0.12\t0\n",
+            )
+            write_text(
+                input_tables / "barcode_component_fastq_qc.tsv",
+                "sample_id\trun_id\trun_label\tbarcode\tread_class\tfastq_path\tfastq_read_count\tfastq_total_bases\tfastq_mean_length\tfastq_q20_pct\tfastq_q30_pct\n"
+                "BC89\trun1\tchip1\tBC89\tpass\t/run1/BC89.fastq\t100\t50000\t500\t91\t70\n"
+                "BC89\trun1\tchip1\tBC89\tfail\t/run1/BC89_fail.fastq\t20\t7000\t350\t20\t5\n",
+            )
+            samples = tmp_path / "samples.tsv"
+            write_text(
+                samples,
+                "sample_id\texpected_sex\tqc_status\tcnv_ready_status\n"
+                "BC89\tmale\tPASS\tCNV-ready\n",
+            )
+            expected = tmp_path / "expected.tsv"
+            write_text(
+                expected,
+                "sample_id\texpected_category\texpected_locus\texpected_classification\n"
+                "BC89\tmetadata_only\tNA\tNA\n",
+            )
+
+            out_dir = tmp_path / "out"
+            qc_plots_dir = out_dir / "qc_plots"
+            aggregator.aggregate(
+                input_tables_dir=input_tables,
+                output_dir=out_dir,
+                sample_manifest_path=samples,
+                expected_categories_path=expected,
+                bin_sizes=["1000kb"],
+                preferred_bin_size="1000kb",
+                qc_plots_dir=qc_plots_dir,
+            )
+
+            expected_plots = {
+                "barcode_library_qc_overview.svg": ["Primary mapping", "BC89", "CNV-ready"],
+                "mapping_loss_composition.svg": ["unmapped", "secondary", "supplementary"],
+                "bin_uniformity_by_size.svg": ["100kb", "1000kb", "MAD ratio"],
+                "sex_chromosome_ratio.svg": ["chrX/autosome", "male", "BC89"],
+                "barcode_component_yield.svg": ["pass", "fail", "BC89"],
+            }
+            for plot_name, expected_tokens in expected_plots.items():
+                svg = (qc_plots_dir / plot_name).read_text(encoding="utf-8")
+                for token in expected_tokens:
+                    self.assertIn(token, svg)
+
 
 if __name__ == "__main__":
     unittest.main()
